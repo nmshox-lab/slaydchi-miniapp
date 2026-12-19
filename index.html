@@ -406,6 +406,50 @@
   </div>
 
   <!-- ================= BUYURTMALARIM ================= -->
+  <div class="view hidden" data-v="ehm">
+    <div class="fhead">
+      <div class="back" data-go="home"><svg class="ic"><use href="#i-back"/></svg></div>
+      <div class="t"><small>Ariza</small><b>EHM guvohnoma</b></div>
+    </div>
+    <div class="tip" style="margin:0 0 14px">Dastur yoki ma'lumotlar bazasini ro'yxatdan o'tkazish uchun ariza, referat va kod listingini tayyorlaymiz. Admin narx va muddatni chatga yozadi.</div>
+
+    <div class="block">
+      <div class="cap"><span>Obyekt turi</span></div>
+      <div class="chips g2" id="e_obyekt"><div class="chip on" data-v="EHM uchun dastur">EHM uchun dastur</div><div class="chip" data-v="Ma'lumotlar bazasi">Ma'lumotlar bazasi</div></div>
+    </div>
+
+    <div class="block">
+      <div class="cap"><span>Dastur haqida</span></div>
+      <div class="card">
+        <div class="fld"><label>Dastur nomi *</label><textarea id="e_mavzu" maxlength="300" placeholder="Masalan: Talabalar davomatini hisobga olish tizimi"></textarea></div>
+        <div class="fld"><label>Yaratilgan sana *</label><input id="e_sana" maxlength="150" placeholder="Masalan: 2026-yil noyabr, e'lon qilinmagan"></div>
+        <div class="fld"><label>Texnologiyalar *</label><input id="e_texnologiya" maxlength="300" placeholder="Masalan: Python 3.12, PostgreSQL 16, Windows 10/11, 2 MB"></div>
+        <div class="fld"><label>Tavsif (referat uchun) *</label><textarea id="e_tavsif" maxlength="1200" style="min-height:96px" placeholder="Dastur nima uchun, kimlar uchun va qanday imkoniyatlari bor? 3-6 gapda yozing."></textarea></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="cap"><span>Mualliflar va huquq egasi</span></div>
+      <div class="card">
+        <div class="fld"><label>Mualliflar *</label><textarea id="e_mualliflar" maxlength="700" style="min-height:80px" placeholder="Har biri alohida qatorda: F.I.Sh., JSHSHIR (14 raqam), yashash manzili"></textarea></div>
+        <div class="fld"><label>Huquq egasi *</label><input id="e_huquq_egasi" maxlength="300" value="Mualliflarning o'zi" placeholder="Tashkilot bo'lsa: nomi, STIR, manzili"></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="cap"><span>Aloqa va muddat</span></div>
+      <div class="card">
+        <div class="fld"><label>Telefon va pochta manzili *</label><input id="e_aloqa" maxlength="200" placeholder="+998 90 123 45 67, Qarshi sh., ..."></div>
+        <div class="fld"><label>Muddat (ixtiyoriy)</label><input id="e_muddat" maxlength="100" placeholder="Masalan: 30.12.2026 gacha"></div>
+      </div>
+      <div class="tip">📎 Dastur kodi yoki skrinshotlarini arizadan keyin chatga yuborasiz.</div>
+    </div>
+
+    <div id="e_warn" style="margin:4px 0 10px;font-size:12.5px;font-weight:700;color:var(--danger)"></div>
+    <button class="btn" id="e_send" style="width:100%">Arizani yuborish <svg class="ic"><use href="#i-arrow"/></svg></button>
+    <div style="height:30px"></div>
+  </div>
+
   <div class="view hidden" data-v="orders">
     <h1 class="mid">Buyurtmalarim</h1>
     <p class="lead">Oxirgi tayyorlangan ishlaringiz.</p>
@@ -810,7 +854,7 @@ function send(data) {
   if (!MENU) { tg.sendData(data); return; }
   // Menyu tugmasidan: oddiy amallar /start havolasi orqali, buyurtma esa saqlanib bir bosishda yuboriladi.
   let d = {}; try { d = JSON.parse(data); } catch (e) {}
-  if (d.action === "ariza") return toBot("ariza_" + (d.tur === "ehm" ? "ehm" : "maxsus"));
+  if (d.action === "ariza" && !d.mx) return toBot("ariza_" + (d.tur === "ehm" ? "ehm" : "maxsus"));
   if (d.action === "promo") return toBot("promo_" + String(d.kod || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 50));
   if (d.action === "resend") {
     const m = String(d.fayl || "").replace(/\.[^.]+$/, "").match(/([0-9a-f]{6})$/);
@@ -884,9 +928,10 @@ function show(v) {
   VIEW = v;
   document.querySelectorAll("#app .view").forEach(el => el.classList.toggle("hidden", el.dataset.v !== v));
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.go === v));
-  $("nav").classList.toggle("hidden", v === "form");
+  const sub = v === "form" || v === "ehm";
+  $("nav").classList.toggle("hidden", sub);
   $("bar").classList.toggle("hidden", v !== "form");
-  if (tg && tg.BackButton) { v === "form" ? tg.BackButton.show() : tg.BackButton.hide(); }
+  if (tg && tg.BackButton) { sub ? tg.BackButton.show() : tg.BackButton.hide(); }
   window.scrollTo(0, 0);
 }
 document.querySelectorAll("[data-go]").forEach(el => el.onclick = () => { haptic("selectionChanged"); show(el.dataset.go); });
@@ -905,6 +950,7 @@ function renderHome() {
   $("t_count").textContent = String(TURLAR.length).padStart(2, "0");
   document.querySelectorAll(".tile").forEach(el => el.onclick = () => {
     haptic("impactOccurred", "light");
+    if (el.dataset.tur === "ehm") { ehmOpen(); return; }
     if (ARIZA.has(el.dataset.tur)) {
       const data = JSON.stringify({ action: "ariza", tur: el.dataset.tur });
       send(data);
@@ -944,6 +990,56 @@ $("promo_btn").onclick = () => {
   const kod = $("promo_in").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
   if (!kod) { $("promo_warn").textContent = "Promokodni yozing."; haptic("notificationOccurred", "error"); return; }
   const data = JSON.stringify({ v: 1, action: "promo", kod });
+  send(data);
+};
+
+
+/* ---------- EHM arizasi ---------- */
+const EHM_MAYDON = ["mavzu", "sana", "texnologiya", "tavsif", "mualliflar", "huquq_egasi", "aloqa", "muddat"];
+const EHM_SHART = new Set(["mavzu", "sana", "texnologiya", "tavsif", "mualliflar", "huquq_egasi", "aloqa"]);
+function ehmSave() {
+  const o = { obyekt: (document.querySelector("#e_obyekt .chip.on") || {}).dataset?.v || "EHM uchun dastur" };
+  EHM_MAYDON.forEach(k => o[k] = $("e_" + k).value.trim());
+  try { localStorage.setItem("ehm_form", JSON.stringify(o)); } catch (e) {}
+  return o;
+}
+function ehmOpen() {
+  let o = null; try { o = JSON.parse(localStorage.getItem("ehm_form") || "null"); } catch (e) {}
+  if (o) {
+    EHM_MAYDON.forEach(k => { if (o[k] != null && o[k] !== "") $("e_" + k).value = o[k]; });
+    document.querySelectorAll("#e_obyekt .chip").forEach(c => c.classList.toggle("on", c.dataset.v === o.obyekt));
+  }
+  if (!$("e_aloqa").value && U) $("e_aloqa").placeholder = "+998 90 123 45 67" + (U.username ? ", @" + U.username : "");
+  $("e_warn").textContent = "";
+  show("ehm");
+}
+document.querySelectorAll("#e_obyekt .chip").forEach(c => c.onclick = () => {
+  haptic("selectionChanged");
+  document.querySelectorAll("#e_obyekt .chip").forEach(x => x.classList.toggle("on", x === c));
+  ehmSave();
+});
+EHM_MAYDON.forEach(k => $("e_" + k).addEventListener("input", () => { $("e_" + k).closest(".fld").classList.remove("err"); ehmSave(); }));
+$("e_send").onclick = () => {
+  const o = ehmSave();
+  let bad = null;
+  EHM_MAYDON.forEach(k => {
+    const yoq = EHM_SHART.has(k) && o[k].length < 2;
+    $("e_" + k).closest(".fld").classList.toggle("err", yoq);
+    if (yoq && !bad) bad = k;
+  });
+  if (bad) {
+    $("e_warn").textContent = "Belgilangan maydonlarni to'ldiring.";
+    haptic("notificationOccurred", "error");
+    $("e_" + bad).scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  const data = JSON.stringify({ v: 1, action: "ariza", tur: "ehm", mx: o });
+  if (new TextEncoder().encode(data).length > 4000) {
+    $("e_warn").textContent = "Matn juda uzun. Tavsifni qisqartiring.";
+    haptic("notificationOccurred", "error");
+    return;
+  }
+  haptic("notificationOccurred", "success");
   send(data);
 };
 
