@@ -276,6 +276,9 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
+  <symbol id="i-taqdimot" viewBox="0 0 24 24"><path d="M3 4h18M4 4v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V4M12 16v4M8 21l4-1 4 1"/><path d="M8 12l3-3 2 2 3-3"/></symbol>
+  <symbol id="i-maxsus" viewBox="0 0 24 24"><path d="M10 3H5a2 2 0 0 0-2 2v5h2a2 2 0 1 1 0 4H3v5a2 2 0 0 0 2 2h5v-2a2 2 0 1 1 4 0v2h5a2 2 0 0 0 2-2v-5h-2a2 2 0 1 1 0-4h2V5a2 2 0 0 0-2-2h-5v2a2 2 0 1 1-4 0z"/></symbol>
+  <symbol id="i-ehm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M9 9l-2 1.5L9 12M15 9l2 1.5L15 12"/></symbol>
   <symbol id="i-lab" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></symbol>
   <symbol id="i-amaliy" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol>
   <symbol id="i-malakaviy" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A2.5 2.5 0 0 1 11.5 3h1A2.5 2.5 0 0 1 15 5.5V7M3 13h18"/></symbol>
@@ -357,18 +360,41 @@
       <div class="cap"><span>Ish haqida</span></div>
       <div class="card">
         <div class="fld"><label id="fanlabel">Fan nomi *</label><input id="fan"></div>
-        <div class="fld"><label>Mavzu *</label><textarea id="mavzu" placeholder="Masalan: Robotlarni dasturlash asoslari"></textarea></div>
+        <div class="fld"><label id="mavzulabel">Mavzu *</label><textarea id="mavzu" placeholder="Masalan: Robotlarni dasturlash asoslari"></textarea></div>
         <div class="fld"><label>Qo'shimcha talablar (ixtiyoriy)</label><textarea id="qoshimcha" placeholder="Masalan: amaliy misollar ko'proq bo'lsin"></textarea></div>
+      </div>
+    </div>
+
+    <div class="block hidden" id="labbox">
+      <div class="cap"><span>Laboratoriya ma'lumotlari</span></div>
+      <div class="card">
+        <div class="fld"><label>Ish raqami (ixtiyoriy)</label><input id="ish_raqami" placeholder="3"></div>
+        <div class="fld"><label>O'lchash natijalari (ixtiyoriy)</label><textarea id="olchash" placeholder="Masalan: U = 1,2; 2,4; 3,6 V; I = 0,1; 0,2; 0,3 A. Rasmini bot chatiga ham yuborsangiz bo'ladi."></textarea></div>
+      </div>
+    </div>
+
+    <div class="block hidden" id="amalbox">
+      <div class="cap"><span>Amaliyot ma'lumotlari</span></div>
+      <div class="card">
+        <div class="fld"><label>Bo'lim (ixtiyoriy)</label><input id="bolim" placeholder="Texnik nazorat bo'limi"></div>
+        <div class="fld"><label>Amaliyot turi *</label><input id="amaliyot_turi" placeholder="Ishlab chiqarish amaliyoti"></div>
+        <div class="row2">
+          <div class="fld"><label>Yo'nalish *</label><input id="yonalish" placeholder="Energetika"></div>
+          <div class="fld"><label>Kurs *</label><input id="kurs_raqami" placeholder="3"></div>
+        </div>
+        <div class="fld"><label>Muddat *</label><input id="muddat" placeholder="01.12.2026 – 28.12.2026"></div>
+        <div class="note">Fotosuratlarni buyurtmadan keyin bot chatiga yuborasiz. Kundalik alohida fayl bo'lib keladi.</div>
       </div>
     </div>
 
     <div class="block">
       <div class="cap"><span>Parametrlar</span></div>
       <div class="opt"><label>Hajmi</label><div class="chips" id="hajm"></div></div>
-      <div class="opt"><label>Rasmlar soni</label><div class="chips" id="rasm"></div></div>
+      <div class="opt" id="rasmbox"><label>Rasmlar soni</label><div class="chips" id="rasm"></div></div>
       <div class="opt hidden" id="bobbox"><label>Kurs ishi necha bobdan iborat?</label><div class="chips" id="bob"></div></div>
-      <div class="opt"><label>Fayl formati</label><div class="chips" id="format"></div></div>
-      <div class="note">Manba fayl (uslubiy ko'rsatma, ma'ruza matni) bo'lsa, buyurtmadan keyin bot chatiga yuborasiz.</div>
+      <div class="opt" id="formatbox"><label>Fayl formati</label><div class="chips" id="format"></div></div>
+      <div class="note" id="autonote">Formulalar, jadval va grafiklar kerakli joyga avtomatik qo'shiladi.</div>
+      <div class="note" id="manbanote">Manba fayl (uslubiy ko'rsatma, ma'ruza matni) bo'lsa, buyurtmadan keyin bot chatiga yuborasiz.</div>
     </div>
 
     <div id="warn"></div>
@@ -556,7 +582,7 @@ const tg = window.Telegram ? Telegram.WebApp : null;
 
 /* ================= ADMIN PANEL (#admin=...) ================= */
 const TUR_NOMI = {lab:"🔬 Laboratoriya", amaliy:"🧮 Amaliy", malakaviy:"🏭 Malakaviy", kurs:"🎓 Kurs ishi",
-  mustaqil:"📘 Mustaqil ish", hisobot:"📊 Hisobot", maqola:"📰 Ilmiy maqola", boshqa:"📄 Boshqa"};
+  mustaqil:"📘 Mustaqil ish", taqdimot:"🎨 Taqdimot", hisobot:"📊 Hisobot", maqola:"📰 Ilmiy maqola", boshqa:"📄 Boshqa"};
 const TIL_NOMI = {uz:"🇺🇿 O'zbek (lotin)", uzk:"🇺🇿 Ўзбек", ru:"🇷🇺 Rus", en:"🇬🇧 Ingliz"};
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -728,19 +754,30 @@ const LIST_NARX = +(q.get("list") || 700);
 const RASM_NARX = +(q.get("rasm") || 200);
 const TOLOV = q.get("tolov") !== "0";
 const MAX_RASM = +(q.get("maxrasm") || 15);
+// ?narx=taqdimot:390,mustaqil:290,... — bu turlarda narx 1 bet (slayd) uchun, rasmlar alohida hisoblanmaydi.
+const NARX_TUR = Object.fromEntries((q.get("narx") || "taqdimot:390,mustaqil:290,kurs:990,malakaviy:1700,lab:290")
+  .split(",").map(x => x.split(":")).filter(x => x.length === 2 && +x[1] > 0).map(([k, v]) => [k, +v]));
+const YANGI = new Set(["taqdimot", "mustaqil", "kurs", "malakaviy", "lab"]);
+const HAJM_TUR = {taqdimot: [8, 10, 12, 15, 20, 25], mustaqil: [5, 8, 10, 15, 20, 30], kurs: [25, 30, 35, 40, 50, 60],
+                  malakaviy: [10, 15, 20, 25, 30, 40], lab: [6, 8, 10, 12]};
+const birlik = t => t === "taqdimot" ? "slayd" : "bet";
 const YORDAM = (q.get("yordam") || "").replace(/[^A-Za-z0-9_]/g, "");
 const $ = id => document.getElementById(id);
 const haptic = (k, v) => { try { tg && tg.HapticFeedback && tg.HapticFeedback[k](v); } catch (e) {} };
 
 const TURLAR = [
-  ["lab", "Laboratoriya ishi", "Maqsad, jihozlar, bajarish tartibi", "#0ea5e9", "#3b5bff"],
+  ["taqdimot", "Taqdimot", "PowerPoint slaydlar, diagrammalar bilan", "#00b4d8", "#3b5bff"],
+  ["mustaqil", "Mustaqil ish", "Mundarija bilan, GOST bo'yicha", "#ff4d8d", "#e11d74"],
+  ["kurs", "Kurs ishi", "25–60 bet, boblar va adabiyotlar", "#8b5cf6", "#5b3cff"],
+  ["malakaviy", "Amaliyot hisoboti", "Hisobot + kundalik, fotosuratlar", "#ff8a1f", "#ff4d4d"],
+  ["lab", "Laboratoriya ishi", "O'lchash natijalari bilan, 6–12 bet", "#0ea5e9", "#3b5bff"],
   ["amaliy", "Amaliy mashg'ulot", "Masalalar yechimi va tahlil", "#10b981", "#0d9488"],
-  ["malakaviy", "Malakaviy amaliyot", "Korxona va amaliyot hisoboti", "#ff8a1f", "#ff4d4d"],
-  ["kurs", "Kurs ishi", "Boblar, reja va adabiyotlar", "#8b5cf6", "#5b3cff"],
-  ["mustaqil", "Mustaqil ish", "Mavzu bo'yicha to'liq ish", "#ff4d8d", "#e11d74"],
   ["hisobot", "Hisobot", "Fan yoki soha bo'yicha", "#f5b300", "#ff7a1a"],
+  ["maxsus", "Buyurtma asosida", "Ro'yxatda yo'q ish: ariza qoldiring", "#14b8a6", "#0f766e"],
   ["maqola", "Ilmiy maqola", "IMRAD tuzilmasi, haqiqiy manbalar", "#6c3cff", "#ff4d8d"],
+  ["ehm", "EHM guvohnoma", "Dasturga guvohnoma uchun ariza", "#1f2a5a", "#6c3cff"],
 ];
+const ARIZA = new Set(["maxsus", "ehm"]);
 const TUR_QISQA = Object.fromEntries(TURLAR.map(t => [t[0], t[1]]));
 const TILLAR = [["uz", "O'zbekcha"], ["uzk", "Ўзбекча"], ["ru", "Русский"], ["en", "English"]];
 const HAJM = [5, 10, 15, 20, 25, 30];
@@ -804,7 +841,7 @@ if (tg && tg.BackButton) tg.BackButton.onClick(() => show("home"));
 /* ---------- asosiy sahifa ---------- */
 function renderHome() {
   $("tiles").innerHTML = TURLAR.map((t, i) => {
-    const wide = t[0] === "maqola";
+    const wide = t[0] === "maqola" || t[0] === "ehm";
     return wide
       ? `<div class="tile wide" data-tur="${t[0]}" style="--c1:${t[3]};--c2:${t[4]}"><div class="ico">${icon(t[0])}</div>
            <div class="tx"><b>${t[1]}</b><small>${t[2]}</small></div><div class="arr">${icon("arrow")}</div></div>`
@@ -814,12 +851,20 @@ function renderHome() {
   $("t_count").textContent = String(TURLAR.length).padStart(2, "0");
   document.querySelectorAll(".tile").forEach(el => el.onclick = () => {
     haptic("impactOccurred", "light");
+    if (ARIZA.has(el.dataset.tur)) {
+      const data = JSON.stringify({ action: "ariza", tur: el.dataset.tur });
+      if (tg && tg.sendData) tg.sendData(data); else alert(data);
+      return;
+    }
     state.tur = el.dataset.tur;
     if (state.tur === "maqola" && state.rasm === 0) state.rasm = 2;
+    const hl = HAJM_TUR[state.tur] || HAJM;
+    if (!hl.includes(state.hajm)) state.hajm = hl[Math.min(1, hl.length - 1)];
+    if (state.tur === "taqdimot") state.format = "docx";
     draw();
     show("form");
   });
-  $("s_narx").innerHTML = TOLOV ? `${LIST_NARX}<span> /list</span>` : "Bepul";
+  $("s_narx").innerHTML = TOLOV ? `${Math.min(LIST_NARX, ...Object.values(NARX_TUR))}<span> dan</span>` : "Bepul";
   $("s_bugun").innerHTML = ME ? `${ME.b}<span> / ${ME.l}${ME.pr && ME.pr.b ? " +" + ME.pr.b + "🎁" : ""}</span>` : "—";
   $("s_jami").textContent = ME ? ME.j : "—";
   $("pr_today").textContent = ME ? `${ME.b} / ${ME.l}` : "—";
@@ -876,13 +921,15 @@ function renderProfileExtra() {
 function renderPrices() {
   const r = (ic, t, v) => `<div class="r"><div class="ri">${icon(ic)}</div><span>${t}</span><b>${v}</b></div>`;
   const narx = v => TOLOV ? som(v) : `<s>${som(v)}</s>Bepul`;
-  $("p_lead").textContent = TOLOV ? "Narx ish hajmi va rasmlar soniga qarab hisoblanadi. To'lov ish tayyor bo'lgach qilinadi."
+  $("p_lead").textContent = TOLOV ? "Narx ish turi va hajmiga qarab hisoblanadi. To'lov ish tayyor bo'lgach qilinadi, promokodni tasdiqlashdan oldin kiritasiz."
                                   : "Hozir bot bepul ishlayapti.";
   $("p_rows").innerHTML =
-    r("file", "1 list matn", narx(LIST_NARX)) +
-    r("image", "1 ta rasm yoki diagramma", narx(RASM_NARX)) +
+    TURLAR.filter(t => NARX_TUR[t[0]]).map(t => r(t[0], `${t[1]} · 1 ${birlik(t[0])}`, narx(NARX_TUR[t[0]]))).join("") +
+    r("file", "Maqola, amaliy, hisobot · 1 list", narx(LIST_NARX)) +
+    r("image", "Ularda 1 ta rasm yoki diagramma", narx(RASM_NARX)) +
+    r("maxsus", "Buyurtma asosida, EHM", "Kelishiladi") +
     r("cal", "Bir kunlik chegara", ME ? ME.l + " ta ish" : "—") +
-    r("save", "Formatlar", "Word, PDF") +
+    r("save", "Formatlar", "Word, PDF, PowerPoint") +
     r("globe", "Tillar", "4 ta");
 }
 
@@ -976,39 +1023,57 @@ const MAYDON = [
   ["guruh", ["Guruh *", "101-24"], ["E-mail (ixtiyoriy)", "aliyev@example.uz"]],
   ["oqituvchi", ["Qabul qiluvchi o'qituvchi *", "Palonchiyev P.P."], ["Ilmiy rahbar (ixtiyoriy)", "Palonchiyev P.P., professor"]],
 ];
-const majburiy = () => state.tur === "maqola"
-  ? ["otm", "shahar", "talaba", "fan", "mavzu"]
+const majburiy = () => state.tur === "maqola" ? ["otm", "shahar", "talaba", "fan", "mavzu"]
+  : state.tur === "malakaviy" ? ["otm", "shahar", "talaba", "fan", "amaliyot_turi", "yonalish", "kurs_raqami", "muddat"]
+  : ["taqdimot", "mustaqil"].includes(state.tur) ? ["otm", "shahar", "mavzu"]
+  : YANGI.has(state.tur) ? ["otm", "shahar", "fan", "mavzu"]
   : ["otm", "shahar", "talaba", "guruh", "oqituvchi", "fan", "mavzu"];
+const XTRA = ["ish_raqami", "olchash", "bolim", "amaliyot_turi", "yonalish", "kurs_raqami", "muddat"];
 const val = id => $(id).value.trim();
 
 function draw() {
   $("f_title").textContent = TUR_QISQA[state.tur];
   chips("til", TILLAR, "til");
-  chips("hajm", HAJM, "hajm", v => v + " list");
+  chips("hajm", HAJM_TUR[state.tur] || HAJM, "hajm", v => v + (YANGI.has(state.tur) ? " " + birlik(state.tur) : " list"));
   chips("rasm", RASM, "rasm", v => v === 0 ? "Rasmsiz" : v + " ta");
   chips("bob", BOB, "bob", v => v + " bob");
   chips("format", FORMAT, "format");
 
   $("bobbox").classList.toggle("hidden", state.tur !== "kurs");
+  const NEW = YANGI.has(state.tur);
+  $("rasmbox").classList.toggle("hidden", NEW);
+  $("formatbox").classList.toggle("hidden", state.tur === "taqdimot");
+  $("autonote").classList.toggle("hidden", !NEW || state.tur === "taqdimot");
+  $("manbanote").classList.toggle("hidden", ["taqdimot", "mustaqil", "kurs", "malakaviy"].includes(state.tur));
+  $("labbox").classList.toggle("hidden", state.tur !== "lab");
+  $("amalbox").classList.toggle("hidden", state.tur !== "malakaviy");
   const MQ = state.tur === "maqola";
   for (const [id, oddiy, maqola] of MAYDON) {
     $("l_" + id).textContent = MQ ? maqola[0] : oddiy[0];
     $(id).placeholder = MQ ? maqola[1] : oddiy[1];
   }
   $("titulh").textContent = MQ ? "Muallif ma'lumotlari" : "Titul varag'i";
+  const req = new Set(majburiy());
+  for (const id of ["talaba", "guruh", "oqituvchi", "kafedra"]) {
+    const l = $("l_" + id);
+    if (state.tur !== "maqola") l.textContent = l.textContent.replace(/ \*$| \(ixtiyoriy\)$/, "") + (req.has(id) ? " *" : " (ixtiyoriy)");
+  }
   const fl = $("fanlabel"), fan = $("fan");
   if (MQ) { fl.textContent = "Ilmiy yo'nalish *"; fan.placeholder = "Iqtisodiyot"; }
   else if (state.tur === "malakaviy") { fl.textContent = "Amaliyot o'tagan korxona yoki tashkilot *"; fan.placeholder = "«Palonchi energiya» AJ"; }
   else if (state.tur === "hisobot") { fl.textContent = "Fan yoki soha *"; fan.placeholder = "Ta'lim sohasi"; }
+  else if (state.tur === "taqdimot" || state.tur === "mustaqil") { fl.textContent = "Fan nomi (ixtiyoriy)"; fan.placeholder = "Informatika"; }
   else { fl.textContent = "Fan nomi *"; fan.placeholder = "Informatika"; }
+  $("mavzulabel").textContent = state.tur === "lab" ? "Ish nomi *" : state.tur === "malakaviy" ? "Mavzu (ixtiyoriy)" : "Mavzu *";
 
   const tn = $("tilnote");
   tn.textContent = "Titul ma'lumotlarini ham shu tilda yozing.";
   tn.classList.toggle("hidden", state.til === "uz");
 
-  const sum = state.hajm * LIST_NARX + state.rasm * RASM_NARX;
+  const NT = NARX_TUR[state.tur];
+  const sum = NT ? state.hajm * NT : state.hajm * LIST_NARX + state.rasm * RASM_NARX;
   $("narx").textContent = TOLOV ? som(sum) : "Bepul";
-  $("narxnote").textContent = TOLOV ? `${state.hajm} list · ${state.rasm} rasm` : "";
+  $("narxnote").textContent = TOLOV ? (NT ? `${state.hajm} ${birlik(state.tur)} × ${som(NT)}` : `${state.hajm} list · ${state.rasm} rasm`) : "";
 }
 
 function yubor() {
@@ -1035,6 +1100,9 @@ function yubor() {
     talaba: val("talaba"), guruh: val("guruh"), oqituvchi: val("oqituvchi"),
     fan: val("fan"), mavzu: val("mavzu"), qoshimcha: val("qoshimcha"),
   };
+  for (const k of XTRA) if ($(k) && val(k) && (state.tur === "lab" || state.tur === "malakaviy")) data[k] = val(k);
+  if (state.tur === "malakaviy" && !data.mavzu) data.mavzu = `${data.fan}da o'tilgan ${(data.amaliyot_turi || "amaliyot").toLowerCase()} bo'yicha hisobot`;
+  if (YANGI.has(state.tur)) data.rasm = 0;
   const json = JSON.stringify(data);
   if (new Blob([json]).size > 4000) {
     warn.textContent = "Matn juda uzun. Mavzu yoki qo'shimcha talablarni qisqartiring.";
