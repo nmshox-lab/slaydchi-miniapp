@@ -245,6 +245,11 @@
     <section>
       <h2><i class="i2">⚙️</i>Sozlamalar va sarf</h2>
       <div id="a_cfg"></div>
+    </section>
+    <section>
+      <h2><i class="i3">🤖</i>Agentlar jamoasi</h2>
+      <div class="note" style="margin-top:0">🧠 Opus — reja va xatolarni tekshirish · 🔎 Haiku — qidiruv · ✍️ Sonnet — yozish va tuzatish</div>
+      <div id="a_agents" style="margin-top:8px"></div>
       <div class="note">Ma'lumot /admin yuborilgan paytdagi holat. Yangilash uchun botdagi «📊 Admin panel» tugmasini bosing.
         Xarajat — Claude API narxlari bo'yicha taxminiy hisob.</div>
     </section>
@@ -304,6 +309,8 @@ function renderOrders() {
         ${kv("🔤 Tokenlar", o.tin || o.tout ? `${fmtTok(o.tin)} kirish · ${fmtTok(o.tout)} chiqish` : "—")}
         ${o.ws ? kv("🔎 Internet qidiruv", o.ws + " ta") : ""}
         ${kv("💵 Xarajat", o.c != null ? "$" + o.c : "—")}
+        ${o.soha ? kv("🧭 Soha", esc(o.soha)) : ""}
+        ${o.baho != null ? kv("🧐 Opus bahosi", esc(o.baho) + "/10" + (o.tz ? " · tuzatildi" : "")) : ""}
         ${kv("📌 Holat", o.ok ? "✅ Tayyor, yuborilgan" : "❗ " + esc(o.x || "Xato"))}
         ${o.eski ? `<div class="note">Bu buyurtma statistika yoqilishidan oldin bo'lgan: faqat logdagi ma'lumot bor.</div>` : ""}
       </div></details>`).join("") : `<div class="empty">Bu bo'limda buyurtma yo'q</div>`;
@@ -357,9 +364,10 @@ function renderAdmin(d) {
   hbars(document.getElementById("a_src"), d.manba.filter(x => x[1]), {"Mini App": "📱 Mini App", "Chat": "💬 Chat"});
   renderOrders();
   renderUsers();
+  renderAgents(d);
   const c = (t, v) => `<div class="cfg"><span>${t}</span><b>${esc(v)}</b></div>`;
   document.getElementById("a_cfg").innerHTML =
-    c("🤖 Model", d.model) + c("📅 Kunlik chegara", d.limit + " ta ish") +
+    c("✍️ Yozuvchi model", d.model) + c("📅 Kunlik chegara", d.limit + " ta ish") +
     c("🔓 Kirish", d.ochiq ? "hamma uchun ochiq" : "faqat ruxsat berilganlar") +
     c("💳 To'lov", d.tolov ? "yoqilgan" : "o'chiq (bepul)") +
     c("🚫 Bloklanganlar", d.bloklangan || 0) +
@@ -369,6 +377,21 @@ function renderAdmin(d) {
     c("💵 Xarajat: bugun", "$" + d.xarajat_bugun) +
     c("💵 Xarajat: 30 kun", "$" + d.xarajat_oy) +
     c("💵 Xarajat: jami", "$" + d.xarajat_jami);
+}
+
+function renderAgents(d) {
+  const el = document.getElementById("a_agents");
+  const ICON = n => n.includes("opus") ? "🧠" : n.includes("haiku") ? "🔎" : n.includes("sonnet") ? "✍️" : "🤖";
+  const rows = (d.modellar || []).map(m => `<div class="cfg"><span>${ICON(m[0])} ${esc(m[0])}</span>
+    <b>$${m[4]} · ${fmtTok(m[1])}/${fmtTok(m[2])}${m[3] ? " · " + m[3] + " qidiruv" : ""}</b></div>`).join("");
+  el.innerHTML = (rows || `<div class="empty">Agentlar hali ishlamagan (yangi buyurtmadan keyin chiqadi)</div>`) +
+    (d.agent_baho != null ? `<div class="cfg"><span>🧐 Opus o'rtacha bahosi</span><b>${d.agent_baho}/10</b></div>` : "") +
+    `<div class="cfg"><span>🛠 Opus topgan xato tuzatilgan ishlar</span><b>${d.tuzatilgan || 0} ta</b></div>`;
+  if ((d.sohalar || []).length) {
+    el.insertAdjacentHTML("beforeend", `<div style="margin-top:10px"></div>`);
+    const box = document.createElement("div"); el.appendChild(box);
+    hbars(box, d.sohalar, null);
+  }
 }
 
 function adminData() {
