@@ -420,6 +420,136 @@ if (ADMIN_DATA) {
     console.error(e);
   });
 }
+
+/* ================= BUYURTMA OYNASI ================= */
+// URL parametrlaridan narxlar (bot o'zi qo'shadi): ?list=700&rasm=200&tolov=0
+const q = new URLSearchParams(location.search);
+const LIST_NARX = +(q.get("list") || 700);
+const RASM_NARX = +(q.get("rasm") || 200);
+const TOLOV = q.get("tolov") !== "0";
+const MAX_RASM = +(q.get("maxrasm") || 15);
+
+const TURLAR = [
+  ["lab", "🔬", "Laboratoriya ishi", "#e0f2fe"],
+  ["amaliy", "🧮", "Amaliy mashg'ulot", "#dcfce7"],
+  ["malakaviy", "🏭", "Malakaviy amaliyot hisoboti", "#ffedd5"],
+  ["kurs", "🎓", "Kurs ishi", "#ede9fe"],
+  ["mustaqil", "📚", "Mustaqil ish", "#fce7f3"],
+  ["hisobot", "📊", "Hisobot (fan/soha)", "#fef9c3"],
+  ["maqola", "📰", "Ilmiy maqola", "#ccfbf1"],
+];
+const TILLAR = [
+  ["uz", "🇺🇿 O'zbekcha (lotin)"],
+  ["uzk", "🇺🇿 Ўзбекча (кирилл)"],
+  ["ru", "🇷🇺 Русский"],
+  ["en", "🇬🇧 English"],
+];
+const HAJM = [5, 10, 15, 20, 25, 30];
+const RASM = [0, 3, 5, 7, 10, 15].filter(v => v <= MAX_RASM);
+const BOB = [2, 3, 4, 5];
+const FORMAT = [["docx", "📄 Word (.docx)"], ["pdf", "📕 PDF"]];
+
+const state = { tur: "mustaqil", til: "uz", hajm: 10, rasm: 0, bob: 2, format: "docx" };
+
+function chips(id, items, key, render) {
+  const box = document.getElementById(id);
+  box.innerHTML = "";
+  items.forEach(it => {
+    const val = Array.isArray(it) ? it[0] : it;
+    const el = document.createElement("div");
+    el.className = "chip" + (state[key] === val ? " on" : "");
+    el.innerHTML = render ? render(it) : (Array.isArray(it) ? it[1] : it);
+    if (Array.isArray(it) && it[3]) el.style.setProperty("--tbg", it[3]);
+    el.onclick = () => {
+      state[key] = val;
+      if (key === "tur" && val === "maqola" && state.rasm === 0) state.rasm = 2;
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+      draw();
+    };
+    box.appendChild(el);
+  });
+}
+
+function draw() {
+  chips("tur", TURLAR, "tur", t => `<span class="em">${t[1]}</span><span>${t[2]}</span>`);
+  chips("til", TILLAR, "til");
+  chips("hajm", HAJM, "hajm", v => v + " list");
+  chips("rasm", RASM, "rasm", v => v === 0 ? "Rasmsiz" : v + " ta");
+  chips("bob", BOB, "bob", v => v + " bob");
+  chips("format", FORMAT, "format");
+
+  document.getElementById("bobbox").classList.toggle("hidden", state.tur !== "kurs");
+  const fl = document.getElementById("fanlabel"), fan = document.getElementById("fan");
+  const MQ = state.tur === "maqola";
+  for (const [id, oddiy, maqola] of MAYDON) {
+    document.getElementById("l_" + id).textContent = MQ ? maqola[0] : oddiy[0];
+    document.getElementById(id).placeholder = MQ ? maqola[1] : oddiy[1];
+  }
+  document.getElementById("titulh").textContent = MQ ? "Muallif ma'lumotlari" : "Titul varag'i";
+  if (MQ) { fl.textContent = "🔬 Ilmiy yo'nalish *"; fan.placeholder = "Iqtisodiyot"; }
+  else if (state.tur === "malakaviy") { fl.textContent = "🏭 Amaliyot o'tagan korxona yoki tashkilot *"; fan.placeholder = "«Palonchi energiya» AJ"; }
+  else if (state.tur === "hisobot") { fl.textContent = "📘 Fan yoki soha *"; fan.placeholder = "Ta'lim sohasi"; }
+  else { fl.textContent = "📘 Fan nomi *"; fan.placeholder = "Informatika"; }
+
+  const tn = document.getElementById("tilnote");
+  tn.textContent = "💡 Titul ma'lumotlarini ham shu tilda yozing.";
+  tn.classList.toggle("hidden", state.til === "uz");
+
+  const sum = state.hajm * LIST_NARX + state.rasm * RASM_NARX;
+  document.getElementById("narx").textContent = TOLOV ? sum.toLocaleString("ru-RU") + " so'm" : "Bepul 🎁";
+  document.getElementById("narxnote").textContent = TOLOV
+    ? `${state.hajm} list × ${LIST_NARX} + ${state.rasm} rasm × ${RASM_NARX}` : "";
+}
+
+const MAYDON = [
+  ["otm", ["🏛 Oliy ta'lim muassasasi *", "Palonchi davlat universiteti"], ["🏛 Tashkilot (OTM yoki ilmiy muassasa) *", "Palonchi davlat universiteti"]],
+  ["kafedra", ["🏢 Kafedra (ixtiyoriy)", "Axborot texnologiyalari"], ["🎓 Lavozim va ilmiy daraja (ixtiyoriy)", "katta o'qituvchi, PhD"]],
+  ["shahar", ["📍 Shahar *", "Palonchi shahri"], ["📍 Shahar va mamlakat *", "Palonchi shahri, O'zbekiston"]],
+  ["talaba", ["👤 Talaba F.I.Sh. *", "Aliyev Vali"], ["👤 Muallif(lar) *", "Aliyev V., Valiyeva G."]],
+  ["guruh", ["👥 Guruh *", "101-24"], ["📧 E-mail (ixtiyoriy)", "aliyev@example.uz"]],
+  ["oqituvchi", ["👨‍🏫 Qabul qiluvchi o'qituvchi *", "Palonchiyev P.P."], ["👨‍🏫 Ilmiy rahbar (ixtiyoriy)", "Palonchiyev P.P., professor"]],
+];
+const majburiy = () => state.tur === "maqola"
+  ? ["otm", "shahar", "talaba", "fan", "mavzu"]
+  : ["otm", "shahar", "talaba", "guruh", "oqituvchi", "fan", "mavzu"];
+const val = id => document.getElementById(id).value.trim();
+
+function yubor() {
+  let ok = true;
+  document.querySelectorAll(".err").forEach(el => el.classList.remove("err"));
+  majburiy().forEach(id => {
+    const el = document.getElementById(id);
+    const bad = !el.value.trim();
+    el.classList.toggle("err", bad);
+    if (bad) ok = false;
+  });
+  const warn = document.getElementById("warn");
+  if (!ok) {
+    warn.textContent = "⚠️ Qizil bilan belgilangan maydonlarni to'ldiring.";
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+    document.querySelector(".err").scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  warn.textContent = "";
+  const data = {
+    v: 1,
+    tur: state.tur, til: state.til, hajm: state.hajm, rasm: state.rasm,
+    bob: state.tur === "kurs" ? state.bob : null, format: state.format,
+    otm: val("otm"), kafedra: val("kafedra"), shahar: val("shahar"),
+    talaba: val("talaba"), guruh: val("guruh"), oqituvchi: val("oqituvchi"),
+    fan: val("fan"), mavzu: val("mavzu"), qoshimcha: val("qoshimcha"),
+  };
+  const json = JSON.stringify(data);
+  if (new Blob([json]).size > 4000) {
+    warn.textContent = "⚠️ Matn juda uzun. Mavzu yoki qo'shimcha talablarni qisqartiring.";
+    return;
+  }
+  if (tg && tg.sendData) tg.sendData(json);  // oyna yopiladi, bot ma'lumotni oladi
+  else alert(json);                         // brauzerda sinash uchun
+}
+
+document.getElementById("send").onclick = yubor;
+draw();
 </script>
 </body>
 </html>
