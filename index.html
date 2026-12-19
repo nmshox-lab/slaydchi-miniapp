@@ -799,23 +799,42 @@ let ME = null, VIEW = "home", OF = "all";
 let U = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
 // Menyu tugmasidan ochilganda initData bor, lekin sendData ishlamaydi (faqat pastki klaviatura tugmasida ishlaydi).
 const MENU = !!(tg && tg.initData);
+const BOT = (q.get("bot") || "SlaydchiProbot").replace(/[^A-Za-z0-9_]/g, "");
+function toBot(param) {
+  const url = `https://t.me/${BOT}?start=${param}`;
+  if (tg && tg.openTelegramLink) { tg.openTelegramLink(url); setTimeout(() => { try { tg.close(); } catch (e) {} }, 300); }
+  else location.href = url;
+}
 function send(data) {
   if (!tg || !tg.sendData) { alert(data); return; }
   if (!MENU) { tg.sendData(data); return; }
+  // Menyu tugmasidan: oddiy amallar /start havolasi orqali, buyurtma esa saqlanib bir bosishda yuboriladi.
+  let d = {}; try { d = JSON.parse(data); } catch (e) {}
+  if (d.action === "ariza") return toBot("ariza_" + (d.tur === "ehm" ? "ehm" : "maxsus"));
+  if (d.action === "promo") return toBot("promo_" + String(d.kod || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 50));
+  if (d.action === "resend") {
+    const m = String(d.fayl || "").replace(/\.[^.]+$/, "").match(/([0-9a-f]{6})$/);
+    if (m) return toBot("rs_" + m[1]);
+  }
   const v = JSON.stringify({ ts: Date.now(), d: data });
   try { localStorage.setItem("draft", v); } catch (e) {}
-  try { cloud && cloud.setItem("draft", v); } catch (e) {}
-  const msg = "Saqlandi! Yuborish uchun chatdagi pastki «📱 SlaydchiPro mini app» tugmasini bosing va «Yuborish» ni tanlang.";
-  if (tg.showAlert) tg.showAlert(msg, () => tg.close()); else { alert(msg); }
+  if (cloud) { try { cloud.setItem("draft", v, () => toBot("yubor")); return; } catch (e) {} }
+  toBot("yubor");
 }
 function draftCheck() {
   if (MENU || !tg || !tg.sendData) return;
   const use = v => {
     let d = null; try { d = JSON.parse(v || "null"); } catch (e) {}
     if (!d || !d.d || Date.now() - d.ts > 3 * 3600e3) return;
+    if (q.get("draft") === "1") {  // «📤 Buyurtmani yuborish» tugmasi: darhol yuboramiz
+      try { localStorage.removeItem("draft"); } catch (e) {}
+      try { cloud && cloud.removeItem("draft"); } catch (e) {}
+      tg.sendData(d.d);
+      return;
+    }
     const box = document.createElement("div");
     box.className = "draftb";
-    box.innerHTML = `<div><b>Saqlangan buyurtma bor</b><small>Menyudan ochganingizda tayyorlangan</small></div>
+    box.innerHTML = `<div><b>Saqlangan buyurtma bor</b><small>Yuborilmay qolgan buyurtma</small></div>
       <button class="btn">Yuborish</button><a class="link">Bekor</a>`;
     const clear = () => { try { localStorage.removeItem("draft"); } catch (e) {} try { cloud && cloud.removeItem("draft"); } catch (e) {} box.remove(); };
     box.querySelector("button").onclick = () => { const x = d.d; clear(); tg.sendData(x); };
