@@ -70,9 +70,44 @@
         font-weight:800;box-shadow:0 10px 22px -10px rgba(219,39,119,.8);cursor:pointer;transition:transform .15s}
   #send:active{transform:scale(.97)}
   #narxnote{font-size:11px;color:var(--hint);font-weight:600}
+  /* ---- admin ---- */
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 12px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;
+       box-shadow:0 6px 22px -14px rgba(60,40,140,.35);animation:up .45s ease both}
+  .kpi small{display:block;font-size:11.5px;font-weight:700;color:var(--hint)}
+  .kpi b{display:block;font-size:26px;font-weight:800;margin-top:2px;letter-spacing:-.5px}
+  .kpi span{font-size:11.5px;color:var(--hint);font-weight:600}
+  .kpi.hl{background:var(--grad);color:#fff;border:0}
+  .kpi.hl small,.kpi.hl span{color:rgba(255,255,255,.85)}
+  .bars{display:flex;align-items:flex-end;gap:4px;height:170px;padding-top:6px}
+  .bars .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+  .bars .stk{width:100%;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden;min-height:2px;background:var(--line)}
+  .bars .ok{background:var(--g1)} .bars .er{background:var(--danger)}
+  .bars .n{font-size:10px;font-weight:800;margin-bottom:3px}
+  .bars .d{font-size:9px;color:var(--hint);margin-top:4px;font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg)}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--hint);font-weight:700;margin-top:8px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .hb{display:grid;grid-template-columns:128px 1fr 34px;align-items:center;gap:8px;margin:9px 0;font-size:13.5px;font-weight:600}
+  .hb .t{height:12px;border-radius:99px;background:var(--field);overflow:hidden}
+  .hb .t i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+  .hb b{text-align:right;font-weight:800}
+  .li{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);font-size:13.5px}
+  .li:first-child{border-top:0}
+  .li .av{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--grad)}
+  .li .av.bad{background:var(--danger)}
+  .li .mid{flex:1;min-width:0}
+  .li .mid b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .li .mid small{display:block;color:var(--hint);font-size:12px;font-weight:600;margin-top:2px}
+  .li .r{text-align:right;font-size:12px;color:var(--hint);font-weight:700;white-space:nowrap}
+  .tag{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--field);font-size:11px;font-weight:800;margin:2px 4px 0 0}
+  .tag.bad{background:#fee2e2;color:#b91c1c;white-space:normal}
+  .empty{color:var(--hint);font-size:13px;font-weight:600;padding:6px 0}
+  .cfg{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;font-weight:600}
+  .cfg:first-child{border-top:0}
 </style>
 </head>
 <body>
+<div id="order">
 <header>
   <span class="logo">✨ SLAYDCHI PRO</span>
   <h1>Yangi buyurtma</h1>
@@ -138,10 +173,117 @@
   <div class="sum"><small>💰 Narxi</small><b id="narx">—</b><div id="narxnote"></div></div>
   <button id="send">Buyurtma berish 🚀</button>
 </div>
+</div>
+
+<div id="admin" class="hidden">
+  <header>
+    <span class="logo">✨ SLAYDCHI PRO · ADMIN</span>
+    <h1>Bot faoliyati</h1>
+    <p id="a_gen">Yuklanmoqda…</p>
+  </header>
+  <div class="kpis" id="a_kpi"></div>
+  <section>
+    <h2><i class="i1">📈</i>So'nggi 14 kun</h2>
+    <div class="bars" id="a_days"></div>
+    <div class="legend"><span><i style="background:var(--g1)"></i>Tayyor</span><span><i style="background:var(--danger)"></i>Xato</span></div>
+  </section>
+  <section>
+    <h2><i class="i2">📂</i>Ish turlari</h2>
+    <div id="a_types"></div>
+  </section>
+  <section>
+    <h2><i class="i3">🌐</i>Tillar va buyurtma manbai</h2>
+    <div id="a_langs"></div>
+    <div id="a_src" style="margin-top:14px"></div>
+  </section>
+  <section>
+    <h2><i class="i4">🏆</i>Faol foydalanuvchilar</h2>
+    <div id="a_top"></div>
+  </section>
+  <section>
+    <h2><i class="i1">🕒</i>Oxirgi buyurtmalar</h2>
+    <div id="a_recent"></div>
+  </section>
+  <section>
+    <h2><i class="i2">⚙️</i>Sozlamalar</h2>
+    <div id="a_cfg"></div>
+    <div class="note">Ma'lumot /admin buyrug'i yuborilgan paytdagi holat. Yangilash uchun botga yana /admin yozing.
+      Xarajat — Claude API narxlari bo'yicha taxminiy hisob.</div>
+  </section>
+  <div style="height:24px"></div>
+</div>
 
 <script>
 const tg = window.Telegram ? Telegram.WebApp : null;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#f6f5ff"); tg.setBackgroundColor("#f6f5ff"); } catch (e) {} }
+
+/* ================= ADMIN PANEL (#admin=...) ================= */
+const TUR_NOMI = {lab:"🔬 Laboratoriya", amaliy:"🧮 Amaliy", malakaviy:"🏭 Malakaviy", kurs:"🎓 Kurs ishi",
+  mustaqil:"📘 Mustaqil ish", hisobot:"📊 Hisobot", maqola:"📰 Ilmiy maqola", boshqa:"📄 Boshqa"};
+const TIL_NOMI = {uz:"🇺🇿 O'zbek (lotin)", uzk:"🇺🇿 Ўзбек", ru:"🇷🇺 Rus", en:"🇬🇧 Ingliz"};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function unpack(b64) {
+  b64 = b64.replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4) b64 += "=";
+  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate"));
+  return JSON.parse(await new Response(stream).text());
+}
+
+function hbars(el, pairs, names) {
+  const max = Math.max(1, ...pairs.map(p => p[1]));
+  el.innerHTML = pairs.length ? pairs.map(([k, v]) =>
+    `<div class="hb"><span>${esc((names && names[k]) || k || "—")}</span><div class="t"><i style="width:${Math.max(3, v / max * 100)}%"></i></div><b>${v}</b></div>`
+  ).join("") : `<div class="empty">Hali ma'lumot yo'q</div>`;
+}
+
+function renderAdmin(d) {
+  document.getElementById("a_gen").textContent = "Holat: " + d.gen;
+  const k = (t, v, s, hl) => `<div class="kpi${hl ? " hl" : ""}"><small>${t}</small><b>${v}</b><span>${s || ""}</span></div>`;
+  document.getElementById("a_kpi").innerHTML =
+    k("Bugun", d.bugun, "tayyor ish", true) +
+    k("7 kun", d.hafta, `30 kun: ${d.oy}`) +
+    k("Foydalanuvchilar", d.users, `7 kunda yangi: ${d.yangi7} · faol: ${d.faol7}`) +
+    k("Xatolar (7 kun)", d.xato7, `jami: ${d.xato}`) +
+    k("Jami ishlar", d.jami, `${d.sahifa} list · ${d.rasm} rasm`) +
+    k("API xarajati", "$" + d.xarajat_oy, `30 kun · jami $${d.xarajat_jami}`);
+  const max = Math.max(1, ...d.kun.map(x => x[1] + x[2]));
+  document.getElementById("a_days").innerHTML = d.kun.map(([day, ok, er]) => `
+    <div class="col"><span class="n">${ok + er || ""}</span>
+      <div class="stk" style="height:${(ok + er) / max * 78}%">
+        <div class="ok" style="flex:${ok}"></div><div class="er" style="flex:${er}"></div></div>
+      <span class="d">${day}</span></div>`).join("");
+  hbars(document.getElementById("a_types"), d.turlar, TUR_NOMI);
+  hbars(document.getElementById("a_langs"), d.tillar, TIL_NOMI);
+  hbars(document.getElementById("a_src"), d.manba.filter(x => x[1]), {"Mini App": "📱 Mini App", "Chat": "💬 Chat"});
+  document.getElementById("a_top").innerHTML = d.top.length ? d.top.map((u, i) => `
+    <div class="li"><div class="av">${i + 1}</div><div class="mid"><b>${esc(u[0])}</b>
+      <small>${u[1] ? "@" + esc(u[1]) : "&nbsp;"}</small></div><div class="r">${u[2]} ta ish<br>${u[3] || 0} list</div></div>`).join("")
+    : `<div class="empty">Hali ma'lumot yo'q</div>`;
+  document.getElementById("a_recent").innerHTML = d.oxirgi.length ? d.oxirgi.map(o => `
+    <div class="li"><div class="av${o.ok ? "" : " bad"}">${o.ok ? "✓" : "!"}</div><div class="mid">
+      <b>${esc(o.m || TUR_NOMI[o.tur] || o.tur)}</b>
+      <small>${esc(o.u)}</small>
+      <small><span class="tag">${esc(TUR_NOMI[o.tur] || o.tur)}</span>${o.til ? `<span class="tag">${esc(o.til)}</span>` : ""}${o.h ? `<span class="tag">${o.h} list</span>` : ""}${o.r ? `<span class="tag">${o.r} rasm</span>` : ""}</small>
+      ${o.ok ? "" : `<small><span class="tag bad">${esc(o.x || "xato")}</span></small>`}</div>
+      <div class="r">${esc(o.t)}${o.s ? `<br>${Math.round(o.s / 6) / 10} daq` : ""}</div></div>`).join("")
+    : `<div class="empty">Hali buyurtma yo'q</div>`;
+  const c = (t, v) => `<div class="cfg"><span>${t}</span><b>${esc(v)}</b></div>`;
+  document.getElementById("a_cfg").innerHTML =
+    c("🤖 Model", d.model) + c("📅 Kunlik chegara", d.limit) +
+    c("💳 To'lov", d.tolov ? "yoqilgan" : "o'chiq (bepul)") +
+    c("⏱ O'rtacha yozish vaqti", d.ortacha_sek ? Math.round(d.ortacha_sek / 6) / 10 + " daq" : "—");
+}
+
+if (location.hash.startsWith("#admin=")) {
+  document.getElementById("order").classList.add("hidden");
+  document.getElementById("admin").classList.remove("hidden");
+  unpack(location.hash.slice(7)).then(renderAdmin).catch(e => {
+    document.getElementById("a_gen").textContent = "⚠️ Ma'lumotni ochib bo'lmadi. Botga /admin ni qayta yuboring.";
+    console.error(e);
+  });
+}
 
 // URL parametrlaridan narxlar (bot o'zi qo'shadi): ?list=700&rasm=200&tolov=0
 const q = new URLSearchParams(location.search);
