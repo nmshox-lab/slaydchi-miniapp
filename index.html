@@ -104,6 +104,20 @@
   .empty{color:var(--hint);font-size:13px;font-weight:600;padding:6px 0}
   .cfg{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;font-weight:600}
   .cfg:first-child{border-top:0}
+  .tabs{display:flex;gap:8px;overflow-x:auto;margin:12px 12px 0;padding-bottom:2px;scrollbar-width:none}
+  .tabs .chip{white-space:nowrap;background:var(--card);border:1px solid var(--line)}
+  .tabs .chip.on{border-color:transparent;background:var(--grad);color:#fff}
+  details.li2{border-top:1px solid var(--line)}
+  details.li2:first-child{border-top:0}
+  details.li2 > summary{list-style:none;cursor:pointer;border-top:0}
+  details.li2 > summary::-webkit-details-marker{display:none}
+  details.li2[open] > summary .mid b{white-space:normal}
+  .det{background:var(--field);border-radius:14px;padding:6px 12px;margin:0 0 12px}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+  .kv:first-child{border-top:0}
+  .kv span{color:var(--hint);font-weight:700;white-space:nowrap}
+  .kv b{text-align:right;font-weight:700;word-break:break-word}
+  #a_usearch{margin-top:4px}
 </style>
 </head>
 <body>
@@ -181,35 +195,60 @@
     <h1>Bot faoliyati</h1>
     <p id="a_gen">Yuklanmoqda…</p>
   </header>
-  <div class="kpis" id="a_kpi"></div>
-  <section>
-    <h2><i class="i1">📈</i>So'nggi 14 kun</h2>
-    <div class="bars" id="a_days"></div>
-    <div class="legend"><span><i style="background:var(--g1)"></i>Tayyor</span><span><i style="background:var(--danger)"></i>Xato</span></div>
-  </section>
-  <section>
-    <h2><i class="i2">📂</i>Ish turlari</h2>
-    <div id="a_types"></div>
-  </section>
-  <section>
-    <h2><i class="i3">🌐</i>Tillar va buyurtma manbai</h2>
-    <div id="a_langs"></div>
-    <div id="a_src" style="margin-top:14px"></div>
-  </section>
-  <section>
-    <h2><i class="i4">🏆</i>Faol foydalanuvchilar</h2>
-    <div id="a_top"></div>
-  </section>
-  <section>
-    <h2><i class="i1">🕒</i>Oxirgi buyurtmalar</h2>
-    <div id="a_recent"></div>
-  </section>
-  <section>
-    <h2><i class="i2">⚙️</i>Sozlamalar</h2>
-    <div id="a_cfg"></div>
-    <div class="note">Ma'lumot /admin buyrug'i yuborilgan paytdagi holat. Yangilash uchun botga yana /admin yozing.
-      Xarajat — Claude API narxlari bo'yicha taxminiy hisob.</div>
-  </section>
+  <div class="tabs" id="a_tabs">
+    <span class="chip on" data-t="umumiy">📊 Umumiy</span>
+    <span class="chip" data-t="buyurtma">🧾 Buyurtmalar</span>
+    <span class="chip" data-t="foyd">👥 Foydalanuvchilar</span>
+    <span class="chip" data-t="sozlama">⚙️ Sozlamalar</span>
+  </div>
+
+  <div class="pane" data-p="umumiy">
+    <div class="kpis" id="a_kpi"></div>
+    <section>
+      <h2><i class="i1">📈</i>So'nggi 14 kun</h2>
+      <div class="bars" id="a_days"></div>
+      <div class="legend"><span><i style="background:var(--g1)"></i>Tayyor</span><span><i style="background:var(--danger)"></i>Xato</span></div>
+    </section>
+    <section>
+      <h2><i class="i2">📂</i>Ish turlari</h2>
+      <div id="a_types"></div>
+    </section>
+    <section>
+      <h2><i class="i3">🌐</i>Til, format va manba</h2>
+      <div id="a_langs"></div>
+      <div id="a_fmt" style="margin-top:14px"></div>
+      <div id="a_src" style="margin-top:14px"></div>
+    </section>
+  </div>
+
+  <div class="pane hidden" data-p="buyurtma">
+    <section>
+      <h2><i class="i1">🧾</i>Oxirgi buyurtmalar</h2>
+      <div class="chips" id="a_ofilter">
+        <span class="chip on" data-f="all">Hammasi</span><span class="chip" data-f="ok">✅ Tayyor</span><span class="chip" data-f="err">❗ Xato</span>
+      </div>
+      <div id="a_recent" style="margin-top:8px"></div>
+      <div class="note">Buyurtmani bosing — to'liq ma'lumot ochiladi.</div>
+    </section>
+  </div>
+
+  <div class="pane hidden" data-p="foyd">
+    <section>
+      <h2><i class="i4">👥</i>Foydalanuvchilar</h2>
+      <input id="a_usearch" placeholder="🔎 Ism, @username yoki ID">
+      <div id="a_users" style="margin-top:8px"></div>
+      <div class="note">Foydalanuvchini bosing — batafsil ma'lumot ochiladi. ID'ni /bloklash ID buyrug'ida ishlatish mumkin.</div>
+    </section>
+  </div>
+
+  <div class="pane hidden" data-p="sozlama">
+    <section>
+      <h2><i class="i2">⚙️</i>Sozlamalar va sarf</h2>
+      <div id="a_cfg"></div>
+      <div class="note">Ma'lumot /admin yuborilgan paytdagi holat. Yangilash uchun botdagi «📊 Admin panel» tugmasini bosing.
+        Xarajat — Claude API narxlari bo'yicha taxminiy hisob.</div>
+    </section>
+  </div>
   <div style="height:24px"></div>
 </div>
 
@@ -238,181 +277,126 @@ function hbars(el, pairs, names) {
   ).join("") : `<div class="empty">Hali ma'lumot yo'q</div>`;
 }
 
+const fmtMin = s => s ? (s < 60 ? s + " s" : Math.round(s / 6) / 10 + " daq") : "—";
+const fmtTok = n => n >= 1e6 ? (n / 1e6).toFixed(2) + " mln" : n >= 1e3 ? Math.round(n / 1e3) + " ming" : String(n || 0);
+const kv = (t, v) => v === "" || v == null ? "" : `<div class="kv"><span>${t}</span><b>${v}</b></div>`;
+let AD = null, OFILTER = "all";
+
+function renderOrders() {
+  const list = AD.oxirgi.filter(o => OFILTER === "all" || (OFILTER === "ok" ? o.ok : !o.ok));
+  document.getElementById("a_recent").innerHTML = list.length ? list.map(o => `
+    <details class="li2"><summary class="li"><div class="av${o.ok ? "" : " bad"}">${o.ok ? "✓" : "!"}</div><div class="mid">
+      <b>${esc(o.m || TUR_NOMI[o.tur] || o.tur)}</b>
+      <small>${esc(o.u)}${o.un ? " · @" + esc(o.un) : ""}</small>
+      <small><span class="tag">${esc(TUR_NOMI[o.tur] || o.tur)}</span>${o.h ? `<span class="tag">${o.h} list</span>` : ""}${o.r ? `<span class="tag">${o.r} rasm</span>` : ""}${o.f ? `<span class="tag">${esc(o.f.toUpperCase())}</span>` : ""}</small>
+      ${o.ok ? "" : `<small><span class="tag bad">${esc(o.x || "xato")}</span></small>`}</div>
+      <div class="r">${esc(o.t)}<br>${o.s ? fmtMin(o.s) : ""}</div></summary>
+      <div class="det">
+        ${kv("🎯 Mavzu", esc(o.m || "—"))}
+        ${kv("👤 Foydalanuvchi", esc(o.u) + (o.un ? " (@" + esc(o.un) + ")" : ""))}
+        ${kv("🆔 ID", `<code>${esc(o.id)}</code>`)}
+        ${kv("📂 Ish turi", esc(TUR_NOMI[o.tur] || o.tur))}
+        ${kv("🌐 Til", o.til ? esc(TIL_NOMI[o.til] || o.til) : "—")}
+        ${kv("📄 Hajm / rasm", `${o.h || "—"} list · ${o.r || 0} rasm`)}
+        ${kv("💾 Format", o.f ? esc(o.f.toUpperCase()) : "—")}
+        ${kv("📥 Qayerdan", esc(o.src || "—"))}
+        ${kv("⏱ Yozish vaqti", fmtMin(o.s))}
+        ${kv("🔤 Tokenlar", o.tin || o.tout ? `${fmtTok(o.tin)} kirish · ${fmtTok(o.tout)} chiqish` : "—")}
+        ${o.ws ? kv("🔎 Internet qidiruv", o.ws + " ta") : ""}
+        ${kv("💵 Xarajat", o.c != null ? "$" + o.c : "—")}
+        ${kv("📌 Holat", o.ok ? "✅ Tayyor, yuborilgan" : "❗ " + esc(o.x || "Xato"))}
+        ${o.eski ? `<div class="note">Bu buyurtma statistika yoqilishidan oldin bo'lgan: faqat logdagi ma'lumot bor.</div>` : ""}
+      </div></details>`).join("") : `<div class="empty">Bu bo'limda buyurtma yo'q</div>`;
+}
+
+function renderUsers() {
+  const q = (document.getElementById("a_usearch").value || "").trim().toLowerCase().replace(/^@/, "");
+  const list = AD.ulist.filter(u => !q || `${u.u} ${u.un} ${u.id}`.toLowerCase().includes(q));
+  document.getElementById("a_users").innerHTML = list.length ? list.map((u, i) => `
+    <details class="li2"><summary class="li"><div class="av${u.blok ? " bad" : ""}">${esc((u.u || "?").trim().charAt(0).toUpperCase() || "?")}</div>
+      <div class="mid"><b>${esc(u.u || "Ism noma'lum")}</b><small>${u.un ? "@" + esc(u.un) + " · " : ""}ID ${esc(u.id)}</small>
+      <small>${u.blok ? `<span class="tag bad">bloklangan</span>` : ""}${u.bugun ? `<span class="tag">bugun ${u.bugun} ta</span>` : ""}${u.e ? `<span class="tag bad">${u.e} xato</span>` : ""}</small></div>
+      <div class="r">${u.n} ta ish<br>${u.p || 0} list</div></summary>
+      <div class="det">
+        ${kv("🆔 ID", `<code>${esc(u.id)}</code>`)}
+        ${kv("👤 Username", u.un ? "@" + esc(u.un) : "—")}
+        ${kv("📅 Birinchi kirgan", esc(u.first || "—"))}
+        ${kv("🕒 Oxirgi faollik", esc(u.last || "—"))}
+        ${kv("✅ Tayyor ishlar", u.n)}
+        ${kv("📄 Jami list / rasm", `${u.p || 0} · ${u.r || 0}`)}
+        ${kv("❗ Xatolar", u.e || 0)}
+        ${kv("📆 Bugun olgan", `${u.bugun || 0} / ${AD.limit}`)}
+        ${kv("⭐ Ko'p buyurtma qilgani", u.fav ? esc(TUR_NOMI[u.fav] || u.fav) : "—")}
+        ${kv("💵 API xarajati", "$" + (u.c || 0))}
+      </div></details>`).join("") : `<div class="empty">Topilmadi</div>`;
+}
+
 function renderAdmin(d) {
+  AD = d;
   document.getElementById("a_gen").textContent = "Holat: " + d.gen;
   const k = (t, v, s, hl) => `<div class="kpi${hl ? " hl" : ""}"><small>${t}</small><b>${v}</b><span>${s || ""}</span></div>`;
   document.getElementById("a_kpi").innerHTML =
-    k("Bugun", d.bugun, "tayyor ish", true) +
+    k("Bugun", d.bugun, `tayyor ish · ${d.bugun_u || 0} foydalanuvchi`, true) +
     k("7 kun", d.hafta, `30 kun: ${d.oy}`) +
     k("Foydalanuvchilar", d.users, `7 kunda yangi: ${d.yangi7} · faol: ${d.faol7}`) +
     k("Xatolar (7 kun)", d.xato7, `jami: ${d.xato}`) +
     k("Jami ishlar", d.jami, `${d.sahifa} list · ${d.rasm} rasm`) +
-    k("API xarajati", "$" + d.xarajat_oy, `30 kun · jami $${d.xarajat_jami}`);
+    k("API xarajati", "$" + d.xarajat_bugun, `bugun · 30 kun $${d.xarajat_oy}`);
   const max = Math.max(1, ...d.kun.map(x => x[1] + x[2]));
   document.getElementById("a_days").innerHTML = d.kun.map(([day, ok, er]) => `
     <div class="col"><span class="n">${ok + er || ""}</span>
       <div class="stk" style="height:${(ok + er) / max * 78}%">
         <div class="ok" style="flex:${ok}"></div><div class="er" style="flex:${er}"></div></div>
       <span class="d">${day}</span></div>`).join("");
-  hbars(document.getElementById("a_types"), d.turlar, TUR_NOMI);
+  const types = d.turlar.map(t => [t[0], t[1]]);
+  hbars(document.getElementById("a_types"), types, TUR_NOMI);
+  document.getElementById("a_types").insertAdjacentHTML("beforeend",
+    d.turlar.length ? `<div class="note">${d.turlar.map(t => `${esc(TUR_NOMI[t[0]] || t[0])}: ${t[2]} list, ${t[3]} rasm`).join(" · ")}</div>` : "");
   hbars(document.getElementById("a_langs"), d.tillar, TIL_NOMI);
+  hbars(document.getElementById("a_fmt"), d.formatlar, {docx: "📄 Word", pdf: "📕 PDF"});
   hbars(document.getElementById("a_src"), d.manba.filter(x => x[1]), {"Mini App": "📱 Mini App", "Chat": "💬 Chat"});
-  document.getElementById("a_top").innerHTML = d.top.length ? d.top.map((u, i) => `
-    <div class="li"><div class="av">${i + 1}</div><div class="mid"><b>${esc(u[0])}</b>
-      <small>${u[1] ? "@" + esc(u[1]) : "&nbsp;"}</small></div><div class="r">${u[2]} ta ish<br>${u[3] || 0} list</div></div>`).join("")
-    : `<div class="empty">Hali ma'lumot yo'q</div>`;
-  document.getElementById("a_recent").innerHTML = d.oxirgi.length ? d.oxirgi.map(o => `
-    <div class="li"><div class="av${o.ok ? "" : " bad"}">${o.ok ? "✓" : "!"}</div><div class="mid">
-      <b>${esc(o.m || TUR_NOMI[o.tur] || o.tur)}</b>
-      <small>${esc(o.u)}</small>
-      <small><span class="tag">${esc(TUR_NOMI[o.tur] || o.tur)}</span>${o.til ? `<span class="tag">${esc(o.til)}</span>` : ""}${o.h ? `<span class="tag">${o.h} list</span>` : ""}${o.r ? `<span class="tag">${o.r} rasm</span>` : ""}</small>
-      ${o.ok ? "" : `<small><span class="tag bad">${esc(o.x || "xato")}</span></small>`}</div>
-      <div class="r">${esc(o.t)}${o.s ? `<br>${Math.round(o.s / 6) / 10} daq` : ""}</div></div>`).join("")
-    : `<div class="empty">Hali buyurtma yo'q</div>`;
+  renderOrders();
+  renderUsers();
   const c = (t, v) => `<div class="cfg"><span>${t}</span><b>${esc(v)}</b></div>`;
   document.getElementById("a_cfg").innerHTML =
-    c("🤖 Model", d.model) + c("📅 Kunlik chegara", d.limit) +
+    c("🤖 Model", d.model) + c("📅 Kunlik chegara", d.limit + " ta ish") +
+    c("🔓 Kirish", d.ochiq ? "hamma uchun ochiq" : "faqat ruxsat berilganlar") +
     c("💳 To'lov", d.tolov ? "yoqilgan" : "o'chiq (bepul)") +
-    c("⏱ O'rtacha yozish vaqti", d.ortacha_sek ? Math.round(d.ortacha_sek / 6) / 10 + " daq" : "—");
+    c("🚫 Bloklanganlar", d.bloklangan || 0) +
+    c("⏱ O'rtacha yozish vaqti", fmtMin(d.ortacha_sek)) +
+    c("🔤 Tokenlar (jami)", `${fmtTok(d.tokens[0])} / ${fmtTok(d.tokens[1])}`) +
+    c("🔎 Internet qidiruvlar", d.tokens[2] + " ta") +
+    c("💵 Xarajat: bugun", "$" + d.xarajat_bugun) +
+    c("💵 Xarajat: 30 kun", "$" + d.xarajat_oy) +
+    c("💵 Xarajat: jami", "$" + d.xarajat_jami);
 }
 
-if (location.hash.startsWith("#admin=")) {
+function adminData() {
+  const q = new URLSearchParams(location.search).get("admin");
+  if (q) return q;
+  const m = location.hash.match(/admin=([A-Za-z0-9_-]+)/);
+  return m ? m[1] : null;
+}
+
+const ADMIN_DATA = adminData();
+if (ADMIN_DATA) {
   document.getElementById("order").classList.add("hidden");
   document.getElementById("admin").classList.remove("hidden");
-  unpack(location.hash.slice(7)).then(renderAdmin).catch(e => {
+  document.querySelectorAll("#a_tabs .chip").forEach(t => t.onclick = () => {
+    document.querySelectorAll("#a_tabs .chip").forEach(x => x.classList.toggle("on", x === t));
+    document.querySelectorAll("#admin .pane").forEach(p => p.classList.toggle("hidden", p.dataset.p !== t.dataset.t));
+    window.scrollTo(0, 0);
+  });
+  document.querySelectorAll("#a_ofilter .chip").forEach(t => t.onclick = () => {
+    document.querySelectorAll("#a_ofilter .chip").forEach(x => x.classList.toggle("on", x === t));
+    OFILTER = t.dataset.f; renderOrders();
+  });
+  document.getElementById("a_usearch").oninput = () => AD && renderUsers();
+  unpack(ADMIN_DATA).then(renderAdmin).catch(e => {
     document.getElementById("a_gen").textContent = "⚠️ Ma'lumotni ochib bo'lmadi. Botga /admin ni qayta yuboring.";
     console.error(e);
   });
 }
-
-// URL parametrlaridan narxlar (bot o'zi qo'shadi): ?list=700&rasm=200&tolov=0
-const q = new URLSearchParams(location.search);
-const LIST_NARX = +(q.get("list") || 700);
-const RASM_NARX = +(q.get("rasm") || 200);
-const TOLOV = q.get("tolov") !== "0";
-const MAX_RASM = +(q.get("maxrasm") || 15);
-
-const TURLAR = [
-  ["lab", "🔬", "Laboratoriya ishi", "#e0f2fe"],
-  ["amaliy", "🧮", "Amaliy mashg'ulot", "#dcfce7"],
-  ["malakaviy", "🏭", "Malakaviy amaliyot hisoboti", "#ffedd5"],
-  ["kurs", "🎓", "Kurs ishi", "#ede9fe"],
-  ["mustaqil", "📚", "Mustaqil ish", "#fce7f3"],
-  ["hisobot", "📊", "Hisobot (fan/soha)", "#fef9c3"],
-  ["maqola", "📰", "Ilmiy maqola", "#ccfbf1"],
-];
-const TILLAR = [
-  ["uz", "🇺🇿 O'zbekcha (lotin)"],
-  ["uzk", "🇺🇿 Ўзбекча (кирилл)"],
-  ["ru", "🇷🇺 Русский"],
-  ["en", "🇬🇧 English"],
-];
-const HAJM = [5, 10, 15, 20, 25, 30];
-const RASM = [0, 3, 5, 7, 10, 15].filter(v => v <= MAX_RASM);
-const BOB = [2, 3, 4, 5];
-const FORMAT = [["docx", "📄 Word (.docx)"], ["pdf", "📕 PDF"]];
-
-const state = { tur: "mustaqil", til: "uz", hajm: 10, rasm: 0, bob: 2, format: "docx" };
-
-function chips(id, items, key, render) {
-  const box = document.getElementById(id);
-  box.innerHTML = "";
-  items.forEach(it => {
-    const val = Array.isArray(it) ? it[0] : it;
-    const el = document.createElement("div");
-    el.className = "chip" + (state[key] === val ? " on" : "");
-    el.innerHTML = render ? render(it) : (Array.isArray(it) ? it[1] : it);
-    if (Array.isArray(it) && it[3]) el.style.setProperty("--tbg", it[3]);
-    el.onclick = () => {
-      state[key] = val;
-      if (key === "tur" && val === "maqola" && state.rasm === 0) state.rasm = 2;
-      if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
-      draw();
-    };
-    box.appendChild(el);
-  });
-}
-
-function draw() {
-  chips("tur", TURLAR, "tur", t => `<span class="em">${t[1]}</span><span>${t[2]}</span>`);
-  chips("til", TILLAR, "til");
-  chips("hajm", HAJM, "hajm", v => v + " list");
-  chips("rasm", RASM, "rasm", v => v === 0 ? "Rasmsiz" : v + " ta");
-  chips("bob", BOB, "bob", v => v + " bob");
-  chips("format", FORMAT, "format");
-
-  document.getElementById("bobbox").classList.toggle("hidden", state.tur !== "kurs");
-  const fl = document.getElementById("fanlabel"), fan = document.getElementById("fan");
-  const MQ = state.tur === "maqola";
-  for (const [id, oddiy, maqola] of MAYDON) {
-    document.getElementById("l_" + id).textContent = MQ ? maqola[0] : oddiy[0];
-    document.getElementById(id).placeholder = MQ ? maqola[1] : oddiy[1];
-  }
-  document.getElementById("titulh").textContent = MQ ? "Muallif ma'lumotlari" : "Titul varag'i";
-  if (MQ) { fl.textContent = "🔬 Ilmiy yo'nalish *"; fan.placeholder = "Iqtisodiyot"; }
-  else if (state.tur === "malakaviy") { fl.textContent = "🏭 Amaliyot o'tagan korxona yoki tashkilot *"; fan.placeholder = "«Palonchi energiya» AJ"; }
-  else if (state.tur === "hisobot") { fl.textContent = "📘 Fan yoki soha *"; fan.placeholder = "Ta'lim sohasi"; }
-  else { fl.textContent = "📘 Fan nomi *"; fan.placeholder = "Informatika"; }
-
-  const tn = document.getElementById("tilnote");
-  tn.textContent = "💡 Titul ma'lumotlarini ham shu tilda yozing.";
-  tn.classList.toggle("hidden", state.til === "uz");
-
-  const sum = state.hajm * LIST_NARX + state.rasm * RASM_NARX;
-  document.getElementById("narx").textContent = TOLOV ? sum.toLocaleString("ru-RU") + " so'm" : "Bepul 🎁";
-  document.getElementById("narxnote").textContent = TOLOV
-    ? `${state.hajm} list × ${LIST_NARX} + ${state.rasm} rasm × ${RASM_NARX}` : "";
-}
-
-const MAYDON = [
-  ["otm", ["🏛 Oliy ta'lim muassasasi *", "Palonchi davlat universiteti"], ["🏛 Tashkilot (OTM yoki ilmiy muassasa) *", "Palonchi davlat universiteti"]],
-  ["kafedra", ["🏢 Kafedra (ixtiyoriy)", "Axborot texnologiyalari"], ["🎓 Lavozim va ilmiy daraja (ixtiyoriy)", "katta o'qituvchi, PhD"]],
-  ["shahar", ["📍 Shahar *", "Palonchi shahri"], ["📍 Shahar va mamlakat *", "Palonchi shahri, O'zbekiston"]],
-  ["talaba", ["👤 Talaba F.I.Sh. *", "Aliyev Vali"], ["👤 Muallif(lar) *", "Aliyev V., Valiyeva G."]],
-  ["guruh", ["👥 Guruh *", "101-24"], ["📧 E-mail (ixtiyoriy)", "aliyev@example.uz"]],
-  ["oqituvchi", ["👨‍🏫 Qabul qiluvchi o'qituvchi *", "Palonchiyev P.P."], ["👨‍🏫 Ilmiy rahbar (ixtiyoriy)", "Palonchiyev P.P., professor"]],
-];
-const majburiy = () => state.tur === "maqola"
-  ? ["otm", "shahar", "talaba", "fan", "mavzu"]
-  : ["otm", "shahar", "talaba", "guruh", "oqituvchi", "fan", "mavzu"];
-const val = id => document.getElementById(id).value.trim();
-
-function yubor() {
-  let ok = true;
-  document.querySelectorAll(".err").forEach(el => el.classList.remove("err"));
-  majburiy().forEach(id => {
-    const el = document.getElementById(id);
-    const bad = !el.value.trim();
-    el.classList.toggle("err", bad);
-    if (bad) ok = false;
-  });
-  const warn = document.getElementById("warn");
-  if (!ok) {
-    warn.textContent = "⚠️ Qizil bilan belgilangan maydonlarni to'ldiring.";
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
-    document.querySelector(".err").scrollIntoView({ behavior: "smooth", block: "center" });
-    return;
-  }
-  warn.textContent = "";
-  const data = {
-    v: 1,
-    tur: state.tur, til: state.til, hajm: state.hajm, rasm: state.rasm,
-    bob: state.tur === "kurs" ? state.bob : null, format: state.format,
-    otm: val("otm"), kafedra: val("kafedra"), shahar: val("shahar"),
-    talaba: val("talaba"), guruh: val("guruh"), oqituvchi: val("oqituvchi"),
-    fan: val("fan"), mavzu: val("mavzu"), qoshimcha: val("qoshimcha"),
-  };
-  const json = JSON.stringify(data);
-  if (new Blob([json]).size > 4000) {
-    warn.textContent = "⚠️ Matn juda uzun. Mavzu yoki qo'shimcha talablarni qisqartiring.";
-    return;
-  }
-  if (tg && tg.sendData) tg.sendData(json);  // oyna yopiladi, bot ma'lumotni oladi
-  else alert(json);                         // brauzerda sinash uchun
-}
-
-document.getElementById("send").onclick = yubor;
-draw();
 </script>
 </body>
 </html>
