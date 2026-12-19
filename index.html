@@ -2,196 +2,398 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Slaydchi — buyurtma</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>SlaydchiPro</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f6f5ff; --card:#ffffff; --field:#f3f2fb; --text:#17152b; --hint:#7c7a95;
-    --line:#e9e7f7; --danger:#ef4444;
-    --g1:#6d28d9; --g2:#db2777; --g3:#f97316;
-    --grad:linear-gradient(120deg,var(--g1),var(--g2) 55%,var(--g3));
+    --bg:#f3f1ec; --card:#fffdf9; --soft:#ebe8e1; --ink:#1d1c1a; --mut:#8b867c; --line:#e3dfd6;
+    --acc:#2c5d4f; --acc-soft:#e1ebe5; --acc-ink:#ffffff; --warm:#c8643b; --danger:#c0392b; --danger-soft:#f6e3df;
+    --shadow:0 1px 2px rgba(29,28,26,.04),0 8px 24px -16px rgba(29,28,26,.18);
+    /* admin panel uchun eski nomlar */
+    --text:var(--ink); --hint:var(--mut); --field:var(--soft); --g1:var(--acc); --grad:var(--acc);
+  }
+  [data-theme=dark]{
+    --bg:#121312; --card:#1b1c1a; --soft:#252623; --ink:#f1efe9; --mut:#8f8b83; --line:#2c2d2a;
+    --acc:#8cc7ad; --acc-soft:#1f2f28; --acc-ink:#10201a; --warm:#e08a63; --danger:#e5806f; --danger-soft:#3a2420;
+    --shadow:none;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;font:15px/1.45 Manrope,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);
-       background:radial-gradient(900px 400px at 100% -10%,#ffe4f1 0,transparent 60%),
-                  radial-gradient(700px 400px at -10% 10%,#e0e7ff 0,transparent 60%),var(--bg);
-       padding-bottom:110px}
-  header{position:relative;margin:12px;padding:22px 20px 24px;border-radius:24px;background:var(--grad);color:#fff;
-         overflow:hidden;box-shadow:0 14px 34px -12px rgba(219,39,119,.55)}
-  header:before,header:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.16)}
-  header:before{width:180px;height:180px;right:-50px;top:-70px}
-  header:after{width:110px;height:110px;right:60px;bottom:-60px}
-  .logo{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.2);
-        font-size:12px;font-weight:700;letter-spacing:.03em;backdrop-filter:blur(6px)}
-  header h1{margin:12px 0 4px;font-size:25px;font-weight:800;line-height:1.15}
-  header p{margin:0;font-size:13.5px;opacity:.92;max-width:290px}
-  section{background:var(--card);margin:14px 12px;border-radius:22px;padding:18px 16px;
-          box-shadow:0 6px 22px -14px rgba(60,40,140,.35);border:1px solid var(--line);animation:up .45s ease both}
-  @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-  section h2{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:16px;font-weight:800}
-  section h2 i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;font-size:17px}
-  .i1{background:#ede9fe}.i2{background:#e0f2fe}.i3{background:#fce7f3}.i4{background:#ffedd5}
-  label{display:block;font-size:12.5px;font-weight:700;color:var(--hint);margin:14px 0 6px}
-  section h2+label,.first{margin-top:0}
-  input,textarea{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid transparent;background:var(--field);
-                 color:var(--text);font:inherit;font-weight:600;outline:none;transition:.2s}
-  input::placeholder,textarea::placeholder{color:#b0aec6;font-weight:500}
-  input:focus,textarea:focus{border-color:#a78bfa;background:#fff;box-shadow:0 0 0 4px rgba(167,139,250,.18)}
-  input.err,textarea.err{border-color:var(--danger);background:#fff5f5}
-  textarea{min-height:78px;resize:vertical}
+  html,body{background:var(--bg)}
+  body{margin:0;font:15px/1.45 Manrope,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+       -webkit-font-smoothing:antialiased}
+  svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .hidden{display:none!important}
+  .wrap{max-width:560px;margin:0 auto;padding:18px 18px 120px}
+  .view{animation:fade .35s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---- yuqori qator ---- */
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;letter-spacing:.02em}
+  .brand i{width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:12px 0 0 var(--warm)}
+  .brand span{margin-left:12px}
+  .ava{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;
+       background:var(--ink);color:var(--bg);cursor:pointer;overflow:hidden}
+  .ava img{width:100%;height:100%;object-fit:cover}
+  .hello{color:var(--mut);font-weight:600;font-size:14px;margin:0 0 6px}
+  h1.big{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:36px;line-height:1.08;letter-spacing:-.02em;margin:0}
+  h1.big em{font-style:italic;color:var(--acc)}
+  h1.mid{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:28px;letter-spacing:-.02em;margin:0 0 4px}
+  .lead{color:var(--mut);font-size:14px;margin:0 0 18px}
+
+  /* ---- ko'rsatkichlar qatori ---- */
+  .strip{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0 30px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .strip div{padding:14px 0 14px 14px;border-left:1px solid var(--line)}
+  .strip div:first-child{border-left:0;padding-left:0}
+  .strip small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+  .strip b{display:block;font-size:20px;font-weight:800;margin-top:2px;letter-spacing:-.01em}
+  .strip b span{font-size:13px;color:var(--mut);font-weight:700}
+
+  .cap{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 12px;font-size:11.5px;font-weight:800;
+       letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+
+  /* ---- ish turlari ---- */
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 14px 14px;
+        min-height:132px;display:flex;flex-direction:column;cursor:pointer;box-shadow:var(--shadow);
+        transition:transform .15s,border-color .2s}
+  .tile:active{transform:scale(.97)}
+  .tile .ico{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc)}
+  .tile .no{position:absolute;top:16px;right:16px;font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.06em}
+  .tile b{margin-top:auto;padding-top:14px;font-size:14.5px;font-weight:800;line-height:1.2}
+  .tile small{color:var(--mut);font-size:12px;font-weight:600;margin-top:3px;line-height:1.3}
+  .tile.wide{grid-column:span 2;min-height:0;flex-direction:row;align-items:center;gap:14px;padding:18px;
+             background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .tile.wide .ico{background:rgba(255,255,255,.12);color:var(--bg)}
+  [data-theme=dark] .tile.wide .ico{background:rgba(0,0,0,.1)}
+  .tile.wide b{margin:0;padding:0;font-size:16px}
+  .tile.wide small{color:inherit;opacity:.65}
+  .tile.wide .tx{flex:1;display:flex;flex-direction:column}
+  .tile.wide .no{position:static}
+  .tile.wide .arr{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--ink)}
+  .tile.wide .arr svg{width:16px;height:16px}
+
+  /* ---- forma ---- */
+  .fhead{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .back{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;
+        cursor:pointer;color:var(--ink)}
+  .back svg{width:18px;height:18px}
+  .fhead .t small{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .fhead .t b{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:24px;letter-spacing:-.01em}
+  .block{margin:0 0 26px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 16px;box-shadow:var(--shadow)}
+  .fld{padding:12px 0;border-top:1px solid var(--line)}
+  .fld:first-child{border-top:0}
+  .fld label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:4px}
+  .fld input,.fld textarea{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;
+        font-size:15.5px;outline:none;padding:2px 0}
+  .fld textarea{min-height:58px;resize:vertical}
+  .fld input::placeholder,.fld textarea::placeholder{color:var(--mut);opacity:.55;font-weight:600}
+  .fld.err label{color:var(--danger)}
+  .fld.err{box-shadow:inset 3px 0 0 var(--danger);margin:0 -16px;padding-left:16px;padding-right:16px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  .row2 .fld:nth-child(2){border-top:1px solid var(--line)}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .chip{padding:10px 15px;border-radius:999px;background:var(--field);cursor:pointer;user-select:none;font-size:14px;
-        font-weight:700;border:1.5px solid transparent;transition:transform .15s,background .2s,box-shadow .2s}
-  .chip:active{transform:scale(.95)}
-  .chip.on{background:var(--grad);color:#fff;box-shadow:0 8px 18px -8px rgba(219,39,119,.7)}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .grid .chip{border-radius:16px;text-align:center}
-  .types .chip{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border-radius:18px;
-               text-align:left;background:var(--tbg);min-height:92px;font-size:13.5px;line-height:1.25}
-  .types .chip .em{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#fff;font-size:20px;
-                   box-shadow:0 4px 10px -6px rgba(0,0,0,.25)}
-  .types .chip.on{background:var(--grad)}
-  .types .chip:last-child{grid-column:span 2;flex-direction:row;align-items:center;min-height:0}
-  .row{display:flex;gap:10px}.row>div{flex:1;min-width:0}
-  .note{font-size:12.5px;color:var(--hint);margin-top:10px}
-  .tip{margin-top:12px;padding:10px 12px;border-radius:14px;background:#fef3c7;color:#92400e;font-size:12.5px;font-weight:600}
-  .hidden{display:none}
-  #warn{margin:0 14px;color:var(--danger);font-size:13px;font-weight:700;min-height:18px}
-  .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));
-       background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-top:1px solid var(--line);
-       display:flex;align-items:center;gap:12px;z-index:10}
-  .sum{flex:0 0 auto;line-height:1.15}
-  .sum small{display:block;font-size:11.5px;color:var(--hint);font-weight:700}
-  .sum b{font-size:18px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-  #send{flex:1;padding:15px;border:0;border-radius:16px;background:var(--grad);color:#fff;font:inherit;font-size:15.5px;
-        font-weight:800;box-shadow:0 10px 22px -10px rgba(219,39,119,.8);cursor:pointer;transition:transform .15s}
-  #send:active{transform:scale(.97)}
-  #narxnote{font-size:11px;color:var(--hint);font-weight:600}
+  .chip{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;user-select:none;
+        font-size:13.5px;font-weight:700;transition:background .2s,color .2s,border-color .2s,transform .15s}
+  .chip:active{transform:scale(.96)}
+  .chips.g2{display:grid;grid-template-columns:1fr 1fr}
+  .chips.g2 .chip{text-align:center;border-radius:14px}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .opt{margin-top:14px}
+  .opt:first-child{margin-top:0}
+  .opt > label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:8px}
+  .tip{margin-top:10px;font-size:12.5px;color:var(--acc);font-weight:700}
+  .note{font-size:12.5px;color:var(--mut);margin-top:10px;font-weight:600}
+  #warn{color:var(--danger);font-size:13px;font-weight:700;min-height:18px;margin-bottom:8px}
+
+  .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(14px + env(safe-area-inset-bottom));
+       background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+       border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;z-index:20}
+  .bar .sum{line-height:1.15;min-width:92px}
+  .bar .sum small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+  .bar .sum b{font-size:19px;font-weight:800}
+  #narxnote{font-size:11px;color:var(--mut);font-weight:600}
+  .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:15px;border:0;border-radius:16px;
+       background:var(--acc);color:var(--acc-ink);font:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:transform .15s}
+  .btn:active{transform:scale(.97)}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:10px 14px;font-size:13px;flex:none;border-radius:12px}
+
+  /* ---- pastki menyu ---- */
+  .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;
+       width:calc(100% - 32px);max-width:420px;display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:22px;
+       background:var(--ink);box-shadow:0 14px 30px -14px rgba(0,0,0,.45)}
+  .nav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;border-radius:16px;color:var(--bg);
+         opacity:.55;font-size:10.5px;font-weight:800;letter-spacing:.02em;cursor:pointer;transition:opacity .2s,background .2s}
+  .nav a svg{width:21px;height:21px}
+  .nav a.on{opacity:1;background:color-mix(in srgb,var(--bg) 12%,transparent)}
+
+  /* ---- buyurtmalarim ---- */
+  .seg{display:flex;gap:6px;margin:0 0 16px;padding:4px;border-radius:14px;background:var(--soft)}
+  .seg span{flex:1;text-align:center;padding:8px 6px;border-radius:10px;font-size:13px;font-weight:800;color:var(--mut);cursor:pointer}
+  .seg span.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+  .seg span i{font-style:normal;opacity:.6;margin-left:3px}
+  .oc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .oc .h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--mut)}
+  .oc .h svg{width:16px;height:16px;color:var(--acc)}
+  .oc .h .d{margin-left:auto}
+  .oc .m{font-size:15.5px;font-weight:800;line-height:1.3;margin:8px 0 10px}
+  .oc .f{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:var(--soft);font-size:11.5px;font-weight:800}
+  .pill.ok{background:var(--acc-soft);color:var(--acc)}
+  .pill.bad{background:var(--danger-soft);color:var(--danger)}
+  .pill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .oc .f .btn.ghost{margin-left:auto}
+  .emptyst{text-align:center;padding:40px 20px;color:var(--mut);font-weight:600;font-size:14px}
+  .emptyst .ico{width:56px;height:56px;border-radius:18px;margin:0 auto 14px;display:grid;place-items:center;background:var(--soft);color:var(--mut)}
+  .emptyst .btn{display:inline-flex;margin-top:16px;padding:12px 20px}
+
+  /* ---- ro'yxat qatorlari (narxlar, profil) ---- */
+  .rows .r{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line);font-size:14px;font-weight:700}
+  .rows .r:first-child{border-top:0}
+  .rows .r > span{color:var(--mut);font-weight:600;flex:1}
+  .rows .r > b{font-weight:800;text-align:right}
+  .rows .r s{color:var(--mut);font-weight:600;margin-right:6px}
+  .rows .r .ri{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--soft);color:var(--ink)}
+  .rows .r .ri svg{width:17px;height:17px}
+  .steps{counter-reset:s}
+  .steps div{display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600}
+  .steps div:first-child{border-top:0}
+  .steps div:before{counter-increment:s;content:"0" counter(s);font-weight:800;color:var(--acc);font-size:13px;padding-top:1px}
+  .steps b{display:block;font-weight:800}
+  .steps small{color:var(--mut);font-size:12.5px}
+  .prof{display:flex;align-items:center;gap:16px;margin:4px 0 26px}
+  .prof .ava{width:64px;height:64px;font-size:22px;cursor:default}
+  .prof b{display:block;font-family:Fraunces,Georgia,serif;font-weight:500;font-size:24px;letter-spacing:-.01em;line-height:1.15}
+  .prof small{color:var(--mut);font-weight:700}
+  .link{color:var(--acc);font-weight:800;cursor:pointer;font-size:13px}
+
   /* ---- admin ---- */
-  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 12px}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;
-       box-shadow:0 6px 22px -14px rgba(60,40,140,.35);animation:up .45s ease both}
-  .kpi small{display:block;font-size:11.5px;font-weight:700;color:var(--hint)}
+  header.ahead{margin:0 0 6px}
+  header.ahead .logo{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--mut);text-transform:uppercase}
+  header.ahead h1{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:30px;letter-spacing:-.02em;margin:6px 0 2px}
+  header.ahead p{margin:0;color:var(--mut);font-size:13px;font-weight:600}
+  #admin section{background:var(--card);margin:12px 0;border-radius:20px;padding:16px;border:1px solid var(--line);box-shadow:var(--shadow)}
+  #admin section h2{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:15px;font-weight:800}
+  #admin section h2 i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;font-size:15px;background:var(--soft)}
+  #admin input{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:inherit;font-weight:600;outline:none}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+  .kpi small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
   .kpi b{display:block;font-size:26px;font-weight:800;margin-top:2px;letter-spacing:-.5px}
-  .kpi span{font-size:11.5px;color:var(--hint);font-weight:600}
-  .kpi.hl{background:var(--grad);color:#fff;border:0}
-  .kpi.hl small,.kpi.hl span{color:rgba(255,255,255,.85)}
+  .kpi span{font-size:11.5px;color:var(--mut);font-weight:600}
+  .kpi.hl{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .kpi.hl small,.kpi.hl span{color:inherit;opacity:.7}
   .bars{display:flex;align-items:flex-end;gap:4px;height:170px;padding-top:6px}
   .bars .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
-  .bars .stk{width:100%;display:flex;flex-direction:column-reverse;border-radius:6px 6px 0 0;overflow:hidden;min-height:2px;background:var(--line)}
-  .bars .ok{background:var(--g1)} .bars .er{background:var(--danger)}
+  .bars .stk{width:100%;display:flex;flex-direction:column-reverse;border-radius:5px 5px 0 0;overflow:hidden;min-height:2px;background:var(--line)}
+  .bars .ok{background:var(--acc)} .bars .er{background:var(--danger)}
   .bars .n{font-size:10px;font-weight:800;margin-bottom:3px}
-  .bars .d{font-size:9px;color:var(--hint);margin-top:4px;font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg)}
-  .legend{display:flex;gap:14px;font-size:12px;color:var(--hint);font-weight:700;margin-top:8px}
+  .bars .d{font-size:9px;color:var(--mut);margin-top:4px;font-weight:700;writing-mode:vertical-rl;transform:rotate(180deg)}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--mut);font-weight:700;margin-top:8px}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
   .hb{display:grid;grid-template-columns:128px 1fr 34px;align-items:center;gap:8px;margin:9px 0;font-size:13.5px;font-weight:600}
-  .hb .t{height:12px;border-radius:99px;background:var(--field);overflow:hidden}
-  .hb .t i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+  .hb .t{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+  .hb .t i{display:block;height:100%;border-radius:99px;background:var(--acc)}
   .hb b{text-align:right;font-weight:800}
   .li{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);font-size:13.5px}
   .li:first-child{border-top:0}
-  .li .av{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--grad)}
-  .li .av.bad{background:var(--danger)}
+  .li .av{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:var(--acc);background:var(--acc-soft)}
+  .li .av.bad{background:var(--danger-soft);color:var(--danger)}
   .li .mid{flex:1;min-width:0}
   .li .mid b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .li .mid small{display:block;color:var(--hint);font-size:12px;font-weight:600;margin-top:2px}
-  .li .r{text-align:right;font-size:12px;color:var(--hint);font-weight:700;white-space:nowrap}
-  .tag{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--field);font-size:11px;font-weight:800;margin:2px 4px 0 0}
-  .tag.bad{background:#fee2e2;color:#b91c1c;white-space:normal}
-  .empty{color:var(--hint);font-size:13px;font-weight:600;padding:6px 0}
-  .cfg{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;font-weight:600}
+  .li .mid small{display:block;color:var(--mut);font-size:12px;font-weight:600;margin-top:2px}
+  .li .r{text-align:right;font-size:12px;color:var(--mut);font-weight:700;white-space:nowrap}
+  .tag{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--soft);font-size:11px;font-weight:800;margin:2px 4px 0 0}
+  .tag.bad{background:var(--danger-soft);color:var(--danger);white-space:normal}
+  .empty{color:var(--mut);font-size:13px;font-weight:600;padding:6px 0}
+  .cfg{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px;font-weight:600}
   .cfg:first-child{border-top:0}
-  .tabs{display:flex;gap:8px;overflow-x:auto;margin:12px 12px 0;padding-bottom:2px;scrollbar-width:none}
-  .tabs .chip{white-space:nowrap;background:var(--card);border:1px solid var(--line)}
-  .tabs .chip.on{border-color:transparent;background:var(--grad);color:#fff}
+  .cfg b{text-align:right}
+  .tabs{display:flex;gap:8px;overflow-x:auto;margin:14px 0 0;padding-bottom:2px;scrollbar-width:none}
+  .tabs .chip{white-space:nowrap}
   details.li2{border-top:1px solid var(--line)}
   details.li2:first-child{border-top:0}
   details.li2 > summary{list-style:none;cursor:pointer;border-top:0}
   details.li2 > summary::-webkit-details-marker{display:none}
   details.li2[open] > summary .mid b{white-space:normal}
-  .det{background:var(--field);border-radius:14px;padding:6px 12px;margin:0 0 12px}
+  .det{background:var(--soft);border-radius:14px;padding:6px 12px;margin:0 0 12px}
   .kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
   .kv:first-child{border-top:0}
-  .kv span{color:var(--hint);font-weight:700;white-space:nowrap}
+  .kv span{color:var(--mut);font-weight:700;white-space:nowrap}
   .kv b{text-align:right;font-weight:700;word-break:break-word}
   #a_usearch{margin-top:4px}
 </style>
 </head>
 <body>
-<div id="order">
-<header>
-  <span class="logo">✨ SLAYDCHI PRO</span>
-  <h1>Yangi buyurtma</h1>
-  <p>Bir necha maydonni to'ldiring — tayyor ishni Word yoki PDF faylda olasiz.</p>
-</header>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-lab" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></symbol>
+  <symbol id="i-amaliy" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol>
+  <symbol id="i-malakaviy" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A2.5 2.5 0 0 1 11.5 3h1A2.5 2.5 0 0 1 15 5.5V7M3 13h18"/></symbol>
+  <symbol id="i-kurs" viewBox="0 0 24 24"><path d="M2 9.5 12 4.5l10 5-10 5z"/><path d="M6 11.5V16c3.3 2.3 8.7 2.3 12 0v-4.5M22 9.5V15"/></symbol>
+  <symbol id="i-mustaqil" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5V5.5M20 18v3H6.5M8.5 7.5h7"/></symbol>
+  <symbol id="i-hisobot" viewBox="0 0 24 24"><path d="M5 20V11M10.5 20V5M16 20v-6M21 20H3"/></symbol>
+  <symbol id="i-maqola" viewBox="0 0 24 24"><path d="M14 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6H21M8.5 12H21M8.5 18H21M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16H8"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V9z"/><path d="M14 3v6h6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 9"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></symbol>
+  <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M15 10h3M15 13.5h3"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v13.5A1.5 1.5 0 0 1 17.5 21h-11A1.5 1.5 0 0 1 5 19.5z"/><path d="M8 3v5h7V3M8 21v-6h8v6"/></symbol>
+</svg>
 
-<section>
-  <h2><i class="i1">📂</i>Ish turi</h2>
-  <div class="chips grid types" id="tur"></div>
-</section>
+<div id="app">
+<div class="wrap">
 
-<section>
-  <h2><i class="i2">🌐</i>Til</h2>
-  <div class="chips grid" id="til"></div>
-  <div class="tip hidden" id="tilnote"></div>
-</section>
-
-<section>
-  <h2><i class="i3">🏷</i><span id="titulh">Titul varag'i</span></h2>
-  <label id="l_otm">🏛 Oliy ta'lim muassasasi *</label>
-  <input id="otm" placeholder="Palonchi davlat universiteti">
-  <label id="l_kafedra">🏢 Kafedra (ixtiyoriy)</label>
-  <input id="kafedra" placeholder="Axborot texnologiyalari">
-  <label id="l_shahar">📍 Shahar *</label>
-  <input id="shahar" placeholder="Palonchi shahri">
-  <div class="row">
-    <div><label id="l_talaba">👤 Talaba F.I.Sh. *</label><input id="talaba" placeholder="Aliyev Vali"></div>
-    <div><label id="l_guruh">👥 Guruh *</label><input id="guruh" placeholder="101-24"></div>
-  </div>
-  <label id="l_oqituvchi">👨‍🏫 Qabul qiluvchi o'qituvchi *</label>
-  <input id="oqituvchi" placeholder="Palonchiyev P.P.">
-</section>
-
-<section>
-  <h2><i class="i4">📑</i>Ish haqida</h2>
-  <label id="fanlabel">📘 Fan nomi *</label>
-  <input id="fan" placeholder="Informatika">
-  <label>🎯 Mavzu *</label>
-  <textarea id="mavzu" placeholder="Masalan: Robotlarni dasturlash asoslari"></textarea>
-
-  <label>📄 Hajmi</label>
-  <div class="chips" id="hajm"></div>
-
-  <label>🖼 Rasmlar soni</label>
-  <div class="chips" id="rasm"></div>
-
-  <div id="bobbox" class="hidden">
-    <label>📚 Kurs ishi necha bobdan iborat?</label>
-    <div class="chips" id="bob"></div>
+  <!-- ================= ASOSIY ================= -->
+  <div class="view" data-v="home">
+    <div class="top">
+      <div class="brand"><i></i><span>SlaydchiPro</span></div>
+      <div class="ava" id="ava1" data-go="profile"></div>
+    </div>
+    <p class="hello" id="hello">Xush kelibsiz</p>
+    <h1 class="big">Bugun nima<br><em>tayyorlaymiz?</em></h1>
+    <div class="strip">
+      <div><small>Bugun</small><b id="s_bugun">—</b></div>
+      <div><small>Tayyor ishlar</small><b id="s_jami">—</b></div>
+      <div><small>Narx</small><b id="s_narx">—</b></div>
+    </div>
+    <div class="cap"><span>Ish turlari</span><span id="t_count"></span></div>
+    <div class="tiles" id="tiles"></div>
   </div>
 
-  <label>💾 Fayl formati</label>
-  <div class="chips" id="format"></div>
+  <!-- ================= BUYURTMA FORMASI ================= -->
+  <div class="view hidden" data-v="form">
+    <div class="fhead">
+      <div class="back" data-go="home"><svg class="ic"><use href="#i-back"/></svg></div>
+      <div class="t"><small>Yangi buyurtma</small><b id="f_title">—</b></div>
+    </div>
 
-  <label>📝 Qo'shimcha talablar (ixtiyoriy)</label>
-  <textarea id="qoshimcha" placeholder="Masalan: amaliy misollar ko'proq bo'lsin"></textarea>
-  <div class="note">📎 Manba fayl kerak bo'lsa, buyurtmadan keyin bot chatiga yuborasiz.</div>
-</section>
+    <div class="block">
+      <div class="cap"><span>Til</span></div>
+      <div class="chips g2" id="til"></div>
+      <div class="tip hidden" id="tilnote"></div>
+    </div>
 
-<div id="warn"></div>
+    <div class="block">
+      <div class="cap"><span id="titulh">Titul varag'i</span><span class="link hidden" id="saved_hint"></span></div>
+      <div class="card">
+        <div class="fld"><label id="l_otm">Oliy ta'lim muassasasi *</label><input id="otm"></div>
+        <div class="fld"><label id="l_kafedra">Kafedra (ixtiyoriy)</label><input id="kafedra"></div>
+        <div class="fld"><label id="l_shahar">Shahar *</label><input id="shahar"></div>
+        <div class="row2">
+          <div class="fld"><label id="l_talaba">Talaba F.I.Sh. *</label><input id="talaba"></div>
+          <div class="fld"><label id="l_guruh">Guruh *</label><input id="guruh"></div>
+        </div>
+        <div class="fld"><label id="l_oqituvchi">Qabul qiluvchi o'qituvchi *</label><input id="oqituvchi"></div>
+      </div>
+    </div>
 
-<div class="bar">
-  <div class="sum"><small>💰 Narxi</small><b id="narx">—</b><div id="narxnote"></div></div>
-  <button id="send">Buyurtma berish 🚀</button>
+    <div class="block">
+      <div class="cap"><span>Ish haqida</span></div>
+      <div class="card">
+        <div class="fld"><label id="fanlabel">Fan nomi *</label><input id="fan"></div>
+        <div class="fld"><label>Mavzu *</label><textarea id="mavzu" placeholder="Masalan: Robotlarni dasturlash asoslari"></textarea></div>
+        <div class="fld"><label>Qo'shimcha talablar (ixtiyoriy)</label><textarea id="qoshimcha" placeholder="Masalan: amaliy misollar ko'proq bo'lsin"></textarea></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="cap"><span>Parametrlar</span></div>
+      <div class="opt"><label>Hajmi</label><div class="chips" id="hajm"></div></div>
+      <div class="opt"><label>Rasmlar soni</label><div class="chips" id="rasm"></div></div>
+      <div class="opt hidden" id="bobbox"><label>Kurs ishi necha bobdan iborat?</label><div class="chips" id="bob"></div></div>
+      <div class="opt"><label>Fayl formati</label><div class="chips" id="format"></div></div>
+      <div class="note">Manba fayl (uslubiy ko'rsatma, ma'ruza matni) bo'lsa, buyurtmadan keyin bot chatiga yuborasiz.</div>
+    </div>
+
+    <div id="warn"></div>
+  </div>
+
+  <!-- ================= BUYURTMALARIM ================= -->
+  <div class="view hidden" data-v="orders">
+    <h1 class="mid">Buyurtmalarim</h1>
+    <p class="lead">Oxirgi tayyorlangan ishlaringiz.</p>
+    <div class="seg" id="o_seg">
+      <span class="on" data-f="all">Hammasi<i id="c_all"></i></span>
+      <span data-f="ok">Tayyor<i id="c_ok"></i></span>
+      <span data-f="err">Xato<i id="c_err"></i></span>
+    </div>
+    <div id="o_list"></div>
+  </div>
+
+  <!-- ================= NARXLAR ================= -->
+  <div class="view hidden" data-v="prices">
+    <h1 class="mid">Narxlar</h1>
+    <p class="lead" id="p_lead">Narx ish hajmi va rasmlar soniga qarab hisoblanadi.</p>
+    <div class="block"><div class="card rows" id="p_rows"></div></div>
+    <div class="block">
+      <div class="cap"><span>Qanday ishlaydi</span></div>
+      <div class="card steps">
+        <div><span><b>Ish turini tanlang</b><small>Titul va mavzu ma'lumotlarini to'ldiring.</small></span></div>
+        <div><span><b>Manba fayl (ixtiyoriy)</b><small>Uslubiy ko'rsatma yuborsangiz, ish shu asosda yoziladi.</small></span></div>
+        <div><span><b>Tayyor faylni oling</b><small>Word yoki PDF fayl bot chatiga keladi.</small></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PROFIL ================= -->
+  <div class="view hidden" data-v="profile">
+    <div class="prof">
+      <div class="ava" id="ava2"></div>
+      <div><b id="pr_name">Foydalanuvchi</b><small id="pr_un"></small></div>
+    </div>
+    <div class="block">
+      <div class="card rows">
+        <div class="r"><div class="ri"><svg class="ic"><use href="#i-id"/></svg></div><span>Telegram ID</span>
+          <b id="pr_id">—</b><a class="link" id="pr_copy">Nusxa</a></div>
+        <div class="r"><div class="ri"><svg class="ic"><use href="#i-cal"/></svg></div><span>Bugungi ishlar</span><b id="pr_today">—</b></div>
+        <div class="r"><div class="ri"><svg class="ic"><use href="#i-file"/></svg></div><span>Tayyor ishlar</span><b id="pr_total">—</b></div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="cap"><span>Saqlangan titul ma'lumotlari</span><a class="link hidden" id="pr_clear">Tozalash</a></div>
+      <div class="card rows" id="pr_titul"></div>
+      <div class="note">Buyurtma berganingizda titul ma'lumotlari shu qurilmada saqlanadi va keyingi safar o'zi to'ldiriladi.</div>
+    </div>
+    <div class="block hidden" id="pr_helpbox">
+      <div class="card rows">
+        <div class="r" id="pr_help" style="cursor:pointer"><div class="ri"><svg class="ic"><use href="#i-chat"/></svg></div>
+          <span>Savol yoki taklif bo'lsa</span><b class="link">Adminga yozish</b></div>
+      </div>
+    </div>
+  </div>
 </div>
+
+<div class="bar hidden" id="bar">
+  <div class="sum"><small>Narxi</small><b id="narx">—</b><div id="narxnote"></div></div>
+  <button class="btn" id="send">Buyurtma berish <svg class="ic"><use href="#i-arrow"/></svg></button>
 </div>
 
-<div id="admin" class="hidden">
-  <header>
-    <span class="logo">✨ SLAYDCHI PRO · ADMIN</span>
+<nav class="nav" id="nav">
+  <a data-go="home" class="on"><svg class="ic"><use href="#i-home"/></svg>Asosiy</a>
+  <a data-go="orders"><svg class="ic"><use href="#i-list"/></svg>Buyurtmalar</a>
+  <a data-go="prices"><svg class="ic"><use href="#i-tag"/></svg>Narxlar</a>
+  <a data-go="profile"><svg class="ic"><use href="#i-user"/></svg>Profil</a>
+</nav>
+</div>
+
+<div id="admin" class="hidden wrap">
+  <header class="ahead">
+    <span class="logo">SlaydchiPro · Admin</span>
     <h1>Bot faoliyati</h1>
     <p id="a_gen">Yuklanmoqda…</p>
   </header>
@@ -259,7 +461,15 @@
 
 <script>
 const tg = window.Telegram ? Telegram.WebApp : null;
-if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#f6f5ff"); tg.setBackgroundColor("#f6f5ff"); } catch (e) {} }
+(function () {
+  const dark = tg && tg.colorScheme === "dark";
+  if (dark) document.documentElement.dataset.theme = "dark";
+  if (tg) {
+    tg.ready(); tg.expand();
+    const bg = dark ? "#121312" : "#f3f1ec";
+    try { tg.setHeaderColor(bg); tg.setBackgroundColor(bg); } catch (e) {}
+  }
+})();
 
 /* ================= ADMIN PANEL (#admin=...) ================= */
 const TUR_NOMI = {lab:"🔬 Laboratoriya", amaliy:"🧮 Amaliy", malakaviy:"🏭 Malakaviy", kurs:"🎓 Kurs ishi",
@@ -403,7 +613,7 @@ function adminData() {
 
 const ADMIN_DATA = adminData();
 if (ADMIN_DATA) {
-  document.getElementById("order").classList.add("hidden");
+  document.getElementById("app").classList.add("hidden");
   document.getElementById("admin").classList.remove("hidden");
   document.querySelectorAll("#a_tabs .chip").forEach(t => t.onclick = () => {
     document.querySelectorAll("#a_tabs .chip").forEach(x => x.classList.toggle("on", x === t));
@@ -421,113 +631,262 @@ if (ADMIN_DATA) {
   });
 }
 
-/* ================= BUYURTMA OYNASI ================= */
-// URL parametrlaridan narxlar (bot o'zi qo'shadi): ?list=700&rasm=200&tolov=0
+/* ================= MINI APP ================= */
+// URL parametrlari (bot o'zi qo'shadi): ?list=700&rasm=200&tolov=0&maxrasm=15&me=...&yordam=username
 const q = new URLSearchParams(location.search);
 const LIST_NARX = +(q.get("list") || 700);
 const RASM_NARX = +(q.get("rasm") || 200);
 const TOLOV = q.get("tolov") !== "0";
 const MAX_RASM = +(q.get("maxrasm") || 15);
+const YORDAM = (q.get("yordam") || "").replace(/[^A-Za-z0-9_]/g, "");
+const $ = id => document.getElementById(id);
+const haptic = (k, v) => { try { tg && tg.HapticFeedback && tg.HapticFeedback[k](v); } catch (e) {} };
 
 const TURLAR = [
-  ["lab", "🔬", "Laboratoriya ishi", "#e0f2fe"],
-  ["amaliy", "🧮", "Amaliy mashg'ulot", "#dcfce7"],
-  ["malakaviy", "🏭", "Malakaviy amaliyot hisoboti", "#ffedd5"],
-  ["kurs", "🎓", "Kurs ishi", "#ede9fe"],
-  ["mustaqil", "📚", "Mustaqil ish", "#fce7f3"],
-  ["hisobot", "📊", "Hisobot (fan/soha)", "#fef9c3"],
-  ["maqola", "📰", "Ilmiy maqola", "#ccfbf1"],
+  ["lab", "Laboratoriya ishi", "Maqsad, jihozlar, bajarish tartibi"],
+  ["amaliy", "Amaliy mashg'ulot", "Masalalar yechimi va tahlil"],
+  ["malakaviy", "Malakaviy amaliyot", "Korxona va amaliyot hisoboti"],
+  ["kurs", "Kurs ishi", "Boblar, reja va adabiyotlar"],
+  ["mustaqil", "Mustaqil ish", "Mavzu bo'yicha to'liq ish"],
+  ["hisobot", "Hisobot", "Fan yoki soha bo'yicha"],
+  ["maqola", "Ilmiy maqola", "IMRAD tuzilmasi, haqiqiy manbalar"],
 ];
-const TILLAR = [
-  ["uz", "🇺🇿 O'zbekcha (lotin)"],
-  ["uzk", "🇺🇿 Ўзбекча (кирилл)"],
-  ["ru", "🇷🇺 Русский"],
-  ["en", "🇬🇧 English"],
-];
+const TUR_QISQA = Object.fromEntries(TURLAR.map(t => [t[0], t[1]]));
+const TILLAR = [["uz", "O'zbekcha"], ["uzk", "Ўзбекча"], ["ru", "Русский"], ["en", "English"]];
 const HAJM = [5, 10, 15, 20, 25, 30];
 const RASM = [0, 3, 5, 7, 10, 15].filter(v => v <= MAX_RASM);
 const BOB = [2, 3, 4, 5];
-const FORMAT = [["docx", "📄 Word (.docx)"], ["pdf", "📕 PDF"]];
+const FORMAT = [["docx", "Word (.docx)"], ["pdf", "PDF"]];
+const icon = (id, cls) => `<svg class="ic${cls ? " " + cls : ""}"><use href="#i-${id}"/></svg>`;
+const som = n => n.toLocaleString("ru-RU") + " so'm";
 
 const state = { tur: "mustaqil", til: "uz", hajm: 10, rasm: 0, bob: 2, format: "docx" };
+let ME = null, VIEW = "home", OF = "all";
 
+/* ---------- foydalanuvchi ---------- */
+const U = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+function initials() {
+  if (!U) return "S";
+  return ((U.first_name || "").charAt(0) + (U.last_name || "").charAt(0)).toUpperCase() || "S";
+}
+function fillUser() {
+  for (const id of ["ava1", "ava2"]) {
+    const el = $(id);
+    if (U && U.photo_url) el.innerHTML = `<img src="${esc(U.photo_url)}" alt="">`;
+    else el.textContent = initials();
+  }
+  if (U) {
+    $("hello").textContent = "Salom, " + (U.first_name || "do'stim");
+    $("pr_name").textContent = [U.first_name, U.last_name].filter(Boolean).join(" ") || "Foydalanuvchi";
+    $("pr_un").textContent = U.username ? "@" + U.username : "";
+    $("pr_id").textContent = U.id;
+  } else {
+    $("pr_copy").classList.add("hidden");
+  }
+  $("pr_copy").onclick = () => {
+    const t = String(U ? U.id : "");
+    const done = () => { $("pr_copy").textContent = "Nusxalandi"; haptic("notificationOccurred", "success");
+                         setTimeout(() => $("pr_copy").textContent = "Nusxa", 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done).catch(() => {});
+  };
+  if (YORDAM) {
+    $("pr_helpbox").classList.remove("hidden");
+    $("pr_help").onclick = () => {
+      const url = "https://t.me/" + YORDAM;
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else location.href = url;
+    };
+  }
+}
+
+/* ---------- ko'rinishlar ---------- */
+function show(v) {
+  VIEW = v;
+  document.querySelectorAll("#app .view").forEach(el => el.classList.toggle("hidden", el.dataset.v !== v));
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.go === v));
+  $("nav").classList.toggle("hidden", v === "form");
+  $("bar").classList.toggle("hidden", v !== "form");
+  if (tg && tg.BackButton) { v === "form" ? tg.BackButton.show() : tg.BackButton.hide(); }
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("[data-go]").forEach(el => el.onclick = () => { haptic("selectionChanged"); show(el.dataset.go); });
+if (tg && tg.BackButton) tg.BackButton.onClick(() => show("home"));
+
+/* ---------- asosiy sahifa ---------- */
+function renderHome() {
+  $("tiles").innerHTML = TURLAR.map((t, i) => {
+    const wide = t[0] === "maqola";
+    return wide
+      ? `<div class="tile wide" data-tur="${t[0]}"><div class="ico">${icon(t[0])}</div>
+           <div class="tx"><b>${t[1]}</b><small>${t[2]}</small></div><div class="arr">${icon("arrow")}</div></div>`
+      : `<div class="tile" data-tur="${t[0]}"><div class="ico">${icon(t[0])}</div><span class="no">0${i + 1}</span>
+           <b>${t[1]}</b><small>${t[2]}</small></div>`;
+  }).join("");
+  $("t_count").textContent = String(TURLAR.length).padStart(2, "0");
+  document.querySelectorAll(".tile").forEach(el => el.onclick = () => {
+    haptic("impactOccurred", "light");
+    state.tur = el.dataset.tur;
+    if (state.tur === "maqola" && state.rasm === 0) state.rasm = 2;
+    draw();
+    show("form");
+  });
+  $("s_narx").innerHTML = TOLOV ? `${LIST_NARX}<span> /list</span>` : "Bepul";
+  $("s_bugun").innerHTML = ME ? `${ME.b}<span> / ${ME.l}</span>` : "—";
+  $("s_jami").textContent = ME ? ME.j : "—";
+  $("pr_today").textContent = ME ? `${ME.b} / ${ME.l}` : "—";
+  $("pr_total").textContent = ME ? ME.j : "—";
+}
+
+/* ---------- narxlar ---------- */
+function renderPrices() {
+  const r = (ic, t, v) => `<div class="r"><div class="ri">${icon(ic)}</div><span>${t}</span><b>${v}</b></div>`;
+  const narx = v => TOLOV ? som(v) : `<s>${som(v)}</s>Bepul`;
+  $("p_lead").textContent = TOLOV ? "Narx ish hajmi va rasmlar soniga qarab hisoblanadi. To'lov ish tayyor bo'lgach qilinadi."
+                                  : "Hozir bot bepul ishlayapti.";
+  $("p_rows").innerHTML =
+    r("file", "1 list matn", narx(LIST_NARX)) +
+    r("image", "1 ta rasm yoki diagramma", narx(RASM_NARX)) +
+    r("cal", "Bir kunlik chegara", ME ? ME.l + " ta ish" : "—") +
+    r("save", "Formatlar", "Word, PDF") +
+    r("globe", "Tillar", "4 ta");
+}
+
+/* ---------- buyurtmalarim ---------- */
+function renderMyOrders() {
+  const all = ME ? ME.o : [];
+  const okN = all.filter(o => o[6]).length;
+  $("c_all").textContent = all.length; $("c_ok").textContent = okN; $("c_err").textContent = all.length - okN;
+  const list = all.filter(o => OF === "all" || (OF === "ok" ? o[6] : !o[6]));
+  if (!ME) {
+    $("o_list").innerHTML = `<div class="emptyst"><div class="ico">${icon("list")}</div>
+      Ro'yxatni ko'rish uchun oynani bot chatidagi «SlaydchiPro mini app» tugmasi orqali oching.</div>`;
+    return;
+  }
+  if (!list.length) {
+    $("o_list").innerHTML = `<div class="emptyst"><div class="ico">${icon("file")}</div>
+      ${all.length ? "Bu bo'limda buyurtma yo'q." : "Hali buyurtma bermagansiz."}
+      <br><button class="btn" data-new>Yangi buyurtma ${icon("arrow")}</button></div>`;
+  } else {
+    $("o_list").innerHTML = list.map(([fayl, tur, mavzu, sana, hajm, fmt, ok]) => `
+      <div class="oc"><div class="h">${icon(TUR_QISQA[tur] ? tur : "file")}${esc(TUR_QISQA[tur] || "Ish")}<span class="d">${esc(sana)}</span></div>
+        <div class="m">${esc(mavzu || "Mavzusiz")}</div>
+        <div class="f">${ok ? `<span class="pill ok"><i></i>Tayyor</span>` : `<span class="pill bad"><i></i>Xato</span>`}
+          ${hajm ? `<span class="pill">${hajm} list</span>` : ""}<span class="pill">${esc((fmt || "docx").toUpperCase())}</span>
+          ${ok && fayl && !TOLOV ? `<button class="btn ghost" data-fayl="${esc(fayl)}">${icon("send")}Chatga</button>` : ""}
+        </div></div>`).join("");
+  }
+  document.querySelectorAll("[data-fayl]").forEach(b => b.onclick = () => {
+    const data = JSON.stringify({ v: 1, action: "resend", fayl: b.dataset.fayl });
+    if (tg && tg.sendData) tg.sendData(data); else alert(data);
+  });
+  document.querySelectorAll("[data-new]").forEach(b => b.onclick = () => show("home"));
+}
+document.querySelectorAll("#o_seg span").forEach(s => s.onclick = () => {
+  document.querySelectorAll("#o_seg span").forEach(x => x.classList.toggle("on", x === s));
+  OF = s.dataset.f; renderMyOrders();
+});
+
+/* ---------- saqlangan titul ---------- */
+const TITUL = ["otm", "kafedra", "shahar", "talaba", "guruh", "oqituvchi"];
+const cloud = tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9") ? tg.CloudStorage : null;
+let SAVED = null;
+function loadSaved(cb) {
+  let local = null;
+  try { local = JSON.parse(localStorage.getItem("titul") || "null"); } catch (e) {}
+  if (!cloud) return cb(local);
+  try { cloud.getItem("titul", (err, v) => { try { cb((!err && v && JSON.parse(v)) || local); } catch (e) { cb(local); } }); }
+  catch (e) { cb(local); }
+}
+function saveTitul() {
+  const d = {}; TITUL.forEach(k => d[k] = val(k));
+  const s = JSON.stringify(d);
+  try { localStorage.setItem("titul", s); } catch (e) {}
+  try { cloud && cloud.setItem("titul", s); } catch (e) {}
+}
+function renderSaved() {
+  const box = $("pr_titul");
+  const has = SAVED && TITUL.some(k => SAVED[k]);
+  $("pr_clear").classList.toggle("hidden", !has);
+  if (!has) { box.innerHTML = `<div class="r"><span>Hali saqlanmagan</span></div>`; return; }
+  const N = { otm: "Muassasa", kafedra: "Kafedra", shahar: "Shahar", talaba: "F.I.Sh.", guruh: "Guruh", oqituvchi: "O'qituvchi" };
+  box.innerHTML = TITUL.filter(k => SAVED[k]).map(k => `<div class="r"><span>${N[k]}</span><b>${esc(SAVED[k])}</b></div>`).join("");
+}
+$("pr_clear").onclick = () => {
+  SAVED = null;
+  try { localStorage.removeItem("titul"); } catch (e) {}
+  try { cloud && cloud.removeItem("titul"); } catch (e) {}
+  renderSaved();
+};
+
+/* ---------- buyurtma formasi ---------- */
 function chips(id, items, key, render) {
-  const box = document.getElementById(id);
+  const box = $(id);
   box.innerHTML = "";
   items.forEach(it => {
-    const val = Array.isArray(it) ? it[0] : it;
+    const v = Array.isArray(it) ? it[0] : it;
     const el = document.createElement("div");
-    el.className = "chip" + (state[key] === val ? " on" : "");
+    el.className = "chip" + (state[key] === v ? " on" : "");
     el.innerHTML = render ? render(it) : (Array.isArray(it) ? it[1] : it);
-    if (Array.isArray(it) && it[3]) el.style.setProperty("--tbg", it[3]);
-    el.onclick = () => {
-      state[key] = val;
-      if (key === "tur" && val === "maqola" && state.rasm === 0) state.rasm = 2;
-      if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
-      draw();
-    };
+    el.onclick = () => { state[key] = v; haptic("selectionChanged"); draw(); };
     box.appendChild(el);
   });
 }
 
+const MAYDON = [
+  ["otm", ["Oliy ta'lim muassasasi *", "Palonchi davlat universiteti"], ["Tashkilot (OTM yoki ilmiy muassasa) *", "Palonchi davlat universiteti"]],
+  ["kafedra", ["Kafedra (ixtiyoriy)", "Axborot texnologiyalari"], ["Lavozim va ilmiy daraja (ixtiyoriy)", "katta o'qituvchi, PhD"]],
+  ["shahar", ["Shahar *", "Palonchi shahri"], ["Shahar va mamlakat *", "Palonchi shahri, O'zbekiston"]],
+  ["talaba", ["Talaba F.I.Sh. *", "Aliyev Vali"], ["Muallif(lar) *", "Aliyev V., Valiyeva G."]],
+  ["guruh", ["Guruh *", "101-24"], ["E-mail (ixtiyoriy)", "aliyev@example.uz"]],
+  ["oqituvchi", ["Qabul qiluvchi o'qituvchi *", "Palonchiyev P.P."], ["Ilmiy rahbar (ixtiyoriy)", "Palonchiyev P.P., professor"]],
+];
+const majburiy = () => state.tur === "maqola"
+  ? ["otm", "shahar", "talaba", "fan", "mavzu"]
+  : ["otm", "shahar", "talaba", "guruh", "oqituvchi", "fan", "mavzu"];
+const val = id => $(id).value.trim();
+
 function draw() {
-  chips("tur", TURLAR, "tur", t => `<span class="em">${t[1]}</span><span>${t[2]}</span>`);
+  $("f_title").textContent = TUR_QISQA[state.tur];
   chips("til", TILLAR, "til");
   chips("hajm", HAJM, "hajm", v => v + " list");
   chips("rasm", RASM, "rasm", v => v === 0 ? "Rasmsiz" : v + " ta");
   chips("bob", BOB, "bob", v => v + " bob");
   chips("format", FORMAT, "format");
 
-  document.getElementById("bobbox").classList.toggle("hidden", state.tur !== "kurs");
-  const fl = document.getElementById("fanlabel"), fan = document.getElementById("fan");
+  $("bobbox").classList.toggle("hidden", state.tur !== "kurs");
   const MQ = state.tur === "maqola";
   for (const [id, oddiy, maqola] of MAYDON) {
-    document.getElementById("l_" + id).textContent = MQ ? maqola[0] : oddiy[0];
-    document.getElementById(id).placeholder = MQ ? maqola[1] : oddiy[1];
+    $("l_" + id).textContent = MQ ? maqola[0] : oddiy[0];
+    $(id).placeholder = MQ ? maqola[1] : oddiy[1];
   }
-  document.getElementById("titulh").textContent = MQ ? "Muallif ma'lumotlari" : "Titul varag'i";
-  if (MQ) { fl.textContent = "🔬 Ilmiy yo'nalish *"; fan.placeholder = "Iqtisodiyot"; }
-  else if (state.tur === "malakaviy") { fl.textContent = "🏭 Amaliyot o'tagan korxona yoki tashkilot *"; fan.placeholder = "«Palonchi energiya» AJ"; }
-  else if (state.tur === "hisobot") { fl.textContent = "📘 Fan yoki soha *"; fan.placeholder = "Ta'lim sohasi"; }
-  else { fl.textContent = "📘 Fan nomi *"; fan.placeholder = "Informatika"; }
+  $("titulh").textContent = MQ ? "Muallif ma'lumotlari" : "Titul varag'i";
+  const fl = $("fanlabel"), fan = $("fan");
+  if (MQ) { fl.textContent = "Ilmiy yo'nalish *"; fan.placeholder = "Iqtisodiyot"; }
+  else if (state.tur === "malakaviy") { fl.textContent = "Amaliyot o'tagan korxona yoki tashkilot *"; fan.placeholder = "«Palonchi energiya» AJ"; }
+  else if (state.tur === "hisobot") { fl.textContent = "Fan yoki soha *"; fan.placeholder = "Ta'lim sohasi"; }
+  else { fl.textContent = "Fan nomi *"; fan.placeholder = "Informatika"; }
 
-  const tn = document.getElementById("tilnote");
-  tn.textContent = "💡 Titul ma'lumotlarini ham shu tilda yozing.";
+  const tn = $("tilnote");
+  tn.textContent = "Titul ma'lumotlarini ham shu tilda yozing.";
   tn.classList.toggle("hidden", state.til === "uz");
 
   const sum = state.hajm * LIST_NARX + state.rasm * RASM_NARX;
-  document.getElementById("narx").textContent = TOLOV ? sum.toLocaleString("ru-RU") + " so'm" : "Bepul 🎁";
-  document.getElementById("narxnote").textContent = TOLOV
-    ? `${state.hajm} list × ${LIST_NARX} + ${state.rasm} rasm × ${RASM_NARX}` : "";
+  $("narx").textContent = TOLOV ? som(sum) : "Bepul";
+  $("narxnote").textContent = TOLOV ? `${state.hajm} list · ${state.rasm} rasm` : "";
 }
-
-const MAYDON = [
-  ["otm", ["🏛 Oliy ta'lim muassasasi *", "Palonchi davlat universiteti"], ["🏛 Tashkilot (OTM yoki ilmiy muassasa) *", "Palonchi davlat universiteti"]],
-  ["kafedra", ["🏢 Kafedra (ixtiyoriy)", "Axborot texnologiyalari"], ["🎓 Lavozim va ilmiy daraja (ixtiyoriy)", "katta o'qituvchi, PhD"]],
-  ["shahar", ["📍 Shahar *", "Palonchi shahri"], ["📍 Shahar va mamlakat *", "Palonchi shahri, O'zbekiston"]],
-  ["talaba", ["👤 Talaba F.I.Sh. *", "Aliyev Vali"], ["👤 Muallif(lar) *", "Aliyev V., Valiyeva G."]],
-  ["guruh", ["👥 Guruh *", "101-24"], ["📧 E-mail (ixtiyoriy)", "aliyev@example.uz"]],
-  ["oqituvchi", ["👨‍🏫 Qabul qiluvchi o'qituvchi *", "Palonchiyev P.P."], ["👨‍🏫 Ilmiy rahbar (ixtiyoriy)", "Palonchiyev P.P., professor"]],
-];
-const majburiy = () => state.tur === "maqola"
-  ? ["otm", "shahar", "talaba", "fan", "mavzu"]
-  : ["otm", "shahar", "talaba", "guruh", "oqituvchi", "fan", "mavzu"];
-const val = id => document.getElementById(id).value.trim();
 
 function yubor() {
   let ok = true;
-  document.querySelectorAll(".err").forEach(el => el.classList.remove("err"));
+  document.querySelectorAll(".fld.err").forEach(el => el.classList.remove("err"));
   majburiy().forEach(id => {
-    const el = document.getElementById(id);
-    const bad = !el.value.trim();
-    el.classList.toggle("err", bad);
+    const bad = !val(id);
+    $(id).closest(".fld").classList.toggle("err", bad);
     if (bad) ok = false;
   });
-  const warn = document.getElementById("warn");
+  const warn = $("warn");
   if (!ok) {
-    warn.textContent = "⚠️ Qizil bilan belgilangan maydonlarni to'ldiring.";
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
-    document.querySelector(".err").scrollIntoView({ behavior: "smooth", block: "center" });
+    warn.textContent = "Belgilangan maydonlarni to'ldiring.";
+    haptic("notificationOccurred", "error");
+    document.querySelector(".fld.err").scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
   warn.textContent = "";
@@ -541,15 +900,30 @@ function yubor() {
   };
   const json = JSON.stringify(data);
   if (new Blob([json]).size > 4000) {
-    warn.textContent = "⚠️ Matn juda uzun. Mavzu yoki qo'shimcha talablarni qisqartiring.";
+    warn.textContent = "Matn juda uzun. Mavzu yoki qo'shimcha talablarni qisqartiring.";
     return;
   }
+  saveTitul();
   if (tg && tg.sendData) tg.sendData(json);  // oyna yopiladi, bot ma'lumotni oladi
   else alert(json);                         // brauzerda sinash uchun
 }
+$("send").onclick = yubor;
 
-document.getElementById("send").onclick = yubor;
-draw();
+if (!ADMIN_DATA) {
+  fillUser();
+  renderHome();
+  renderPrices();
+  renderMyOrders();
+  draw();
+  loadSaved(d => {
+    SAVED = d;
+    renderSaved();
+    if (d) TITUL.forEach(k => { if (d[k] && !$(k).value) $(k).value = d[k]; });
+  });
+  const meParam = q.get("me");
+  if (meParam) unpack(meParam).then(d => { ME = d; renderHome(); renderPrices(); renderMyOrders(); })
+    .catch(e => console.error(e));
+}
 </script>
 </body>
 </html>
