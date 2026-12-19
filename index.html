@@ -183,6 +183,7 @@ function chips(id, items, key, render) {
     if (Array.isArray(it) && it[3]) el.style.setProperty("--tbg", it[3]);
     el.onclick = () => {
       state[key] = val;
+      if (key === "tur" && val === "maqola" && state.rasm === 0) state.rasm = 2;
       if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
       draw();
     };
