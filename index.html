@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Slaydchi — buyurtma</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg: var(--tg-theme-bg-color, #ffffff);
+    --bg2: var(--tg-theme-secondary-bg-color, #f2f3f5);
+    --text: var(--tg-theme-text-color, #1b1c1e);
+    --hint: var(--tg-theme-hint-color, #8a8f98);
+    --accent: var(--tg-theme-button-color, #2f7bf6);
+    --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    --danger: #e5484d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg2);color:var(--text)}
+  header{padding:18px 16px 8px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;color:var(--hint);font-size:13px}
+  section{background:var(--bg);margin:10px 12px;border-radius:14px;padding:14px}
+  section h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--hint)}
+  label{display:block;font-size:13px;color:var(--hint);margin:10px 0 4px}
+  label:first-of-type{margin-top:0}
+  input,textarea,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid transparent;background:var(--bg2);color:var(--text);font:inherit;outline:none}
+  input:focus,textarea:focus{border-color:var(--accent)}
+  input.err,textarea.err{border-color:var(--danger)}
+  textarea{min-height:70px;resize:vertical}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:9px 12px;border-radius:10px;background:var(--bg2);cursor:pointer;user-select:none;font-size:14px;border:1px solid transparent}
+  .chip.on{background:var(--accent);color:var(--accent-text)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .types .chip{display:flex;gap:8px;align-items:center}
+  .row{display:flex;gap:10px}
+  .row>div{flex:1}
+  .price{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+  .price b{font-size:18px}
+  .note{font-size:12px;color:var(--hint);margin-top:6px}
+  .hidden{display:none}
+  #send{display:block;width:calc(100% - 24px);margin:12px;padding:14px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-text);font-size:16px;font-weight:600}
+  #warn{margin:0 12px;color:var(--danger);font-size:13px;min-height:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>📝 Yangi buyurtma</h1>
+  <p>Ma'lumotlarni to'ldiring — bot ishni Word yoki PDF faylda tayyorlab beradi.</p>
+</header>
+
+<section>
+  <h2>1. Ish turi</h2>
+  <div class="chips grid types" id="tur"></div>
+</section>
+
+<section>
+  <h2>2. Til</h2>
+  <div class="chips grid" id="til"></div>
+  <div class="note" id="tilnote"></div>
+</section>
+
+<section>
+  <h2>🏷 Titul varag'i</h2>
+  <label>Oliy ta'lim muassasasi *</label>
+  <input id="otm" placeholder="Palonchi davlat universiteti">
+  <label>Kafedra (ixtiyoriy)</label>
+  <input id="kafedra" placeholder="Axborot texnologiyalari">
+  <label>Shahar *</label>
+  <input id="shahar" placeholder="Palonchi shahri">
+  <div class="row">
+    <div><label>Talaba F.I.Sh. *</label><input id="talaba" placeholder="Aliyev Vali"></div>
+    <div><label>Guruh *</label><input id="guruh" placeholder="101-24"></div>
+  </div>
+  <label>Qabul qiluvchi o'qituvchi *</label>
+  <input id="oqituvchi" placeholder="Palonchiyev P.P.">
+</section>
+
+<section>
+  <h2>📑 Ish</h2>
+  <label id="fanlabel">Fan nomi *</label>
+  <input id="fan" placeholder="Informatika">
+  <label>Mavzu *</label>
+  <textarea id="mavzu" placeholder="Masalan: Robotlarni dasturlash asoslari"></textarea>
+
+  <label>Hajmi (list)</label>
+  <div class="chips" id="hajm"></div>
+
+  <label>Rasmlar soni</label>
+  <div class="chips" id="rasm"></div>
+
+  <div id="bobbox" class="hidden">
+    <label>Kurs ishi necha bobdan iborat?</label>
+    <div class="chips" id="bob"></div>
+  </div>
+
+  <label>Fayl formati</label>
+  <div class="chips" id="format"></div>
+
+  <label>Qo'shimcha talablar (ixtiyoriy)</label>
+  <textarea id="qoshimcha" placeholder="Masalan: amaliy misollar ko'proq bo'lsin"></textarea>
+  <div class="note">📎 Manba fayl kerak bo'lsa, buyurtmadan keyin bot chatiga yuborasiz.</div>
+</section>
+
+<section>
+  <div class="price"><span>💰 Narxi</span><b id="narx">—</b></div>
+  <div class="note" id="narxnote"></div>
+</section>
+
+<div id="warn"></div>
+<button id="send">✅ Buyurtmani yuborish</button>
+
+<script>
+const tg = window.Telegram ? Telegram.WebApp : null;
+if (tg) { tg.ready(); tg.expand(); }
+
+// URL parametrlaridan narxlar (bot o'zi qo'shadi): ?list=700&rasm=200&tolov=0
+const q = new URLSearchParams(location.search);
+const LIST_NARX = +(q.get("list") || 700);
+const RASM_NARX = +(q.get("rasm") || 200);
+const TOLOV = q.get("tolov") !== "0";
+const MAX_RASM = +(q.get("maxrasm") || 15);
+
+const TURLAR = [
+  ["lab", "🔬", "Laboratoriya ishi"],
+  ["amaliy", "🧮", "Amaliy mashg'ulot"],
+  ["malakaviy", "🏭", "Malakaviy amaliyot hisoboti"],
+  ["kurs", "🎓", "Kurs ishi"],
+  ["mustaqil", "📚", "Mustaqil ish"],
+  ["hisobot", "📊", "Hisobot (fan/soha)"],
+];
+const TILLAR = [
+  ["uz", "🇺🇿 O'zbekcha (lotin)"],
+  ["uzk", "🇺🇿 Ўзбекча (кирилл)"],
+  ["ru", "🇷🇺 Русский"],
+  ["en", "🇬🇧 English"],
+];
+const HAJM = [5, 10, 15, 20, 25, 30];
+const RASM = [0, 3, 5, 7, 10, 15].filter(v => v <= MAX_RASM);
+const BOB = [2, 3, 4, 5];
+const FORMAT = [["docx", "📄 Word (.docx)"], ["pdf", "📕 PDF"]];
+
+const state = { tur: "mustaqil", til: "uz", hajm: 10, rasm: 0, bob: 2, format: "docx" };
+
+function chips(id, items, key, render) {
+  const box = document.getElementById(id);
+  box.innerHTML = "";
+  items.forEach(it => {
+    const val = Array.isArray(it) ? it[0] : it;
+    const el = document.createElement("div");
+    el.className = "chip" + (state[key] === val ? " on" : "");
+    el.innerHTML = render ? render(it) : (Array.isArray(it) ? it[1] : it);
+    el.onclick = () => {
+      state[key] = val;
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+      draw();
+    };
+    box.appendChild(el);
+  });
+}
+
+function draw() {
+  chips("tur", TURLAR, "tur", t => `<span>${t[1]}</span><span>${t[2]}</span>`);
+  chips("til", TILLAR, "til");
+  chips("hajm", HAJM, "hajm", v => v + " list");
+  chips("rasm", RASM, "rasm", v => v === 0 ? "Rasmsiz" : v + " ta");
+  chips("bob", BOB, "bob", v => v + " bob");
+  chips("format", FORMAT, "format");
+
+  document.getElementById("bobbox").classList.toggle("hidden", state.tur !== "kurs");
+  const fl = document.getElementById("fanlabel"), fan = document.getElementById("fan");
+  if (state.tur === "malakaviy") { fl.textContent = "Amaliyot o'tagan korxona yoki tashkilot *"; fan.placeholder = "«Palonchi energiya» AJ"; }
+  else if (state.tur === "hisobot") { fl.textContent = "Fan yoki soha *"; fan.placeholder = "Ta'lim sohasi"; }
+  else { fl.textContent = "Fan nomi *"; fan.placeholder = "Informatika"; }
+
+  document.getElementById("tilnote").textContent =
+    state.til === "uz" ? "" : "Titul ma'lumotlarini ham shu tilda yozing.";
+
+  const sum = state.hajm * LIST_NARX + state.rasm * RASM_NARX;
+  document.getElementById("narx").textContent = TOLOV ? sum.toLocaleString("ru-RU") + " so'm" : "🎁 Hozircha bepul";
+  document.getElementById("narxnote").textContent = TOLOV
+    ? `${state.hajm} list × ${LIST_NARX} + ${state.rasm} rasm × ${RASM_NARX}` : "";
+}
+
+const MAJBURIY = ["otm", "shahar", "talaba", "guruh", "oqituvchi", "fan", "mavzu"];
+const val = id => document.getElementById(id).value.trim();
+
+function yubor() {
+  let ok = true;
+  MAJBURIY.forEach(id => {
+    const el = document.getElementById(id);
+    const bad = !el.value.trim();
+    el.classList.toggle("err", bad);
+    if (bad) ok = false;
+  });
+  const warn = document.getElementById("warn");
+  if (!ok) {
+    warn.textContent = "⚠️ Qizil bilan belgilangan maydonlarni to'ldiring.";
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error");
+    document.querySelector(".err").scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  warn.textContent = "";
+  const data = {
+    v: 1,
+    tur: state.tur, til: state.til, hajm: state.hajm, rasm: state.rasm,
+    bob: state.tur === "kurs" ? state.bob : null, format: state.format,
+    otm: val("otm"), kafedra: val("kafedra"), shahar: val("shahar"),
+    talaba: val("talaba"), guruh: val("guruh"), oqituvchi: val("oqituvchi"),
+    fan: val("fan"), mavzu: val("mavzu"), qoshimcha: val("qoshimcha"),
+  };
+  const json = JSON.stringify(data);
+  if (new Blob([json]).size > 4000) {
+    warn.textContent = "⚠️ Matn juda uzun. Mavzu yoki qo'shimcha talablarni qisqartiring.";
+    return;
+  }
+  if (tg && tg.sendData) tg.sendData(json);  // oyna yopiladi, bot ma'lumotni oladi
+  else alert(json);                         // brauzerda sinash uchun
+}
+
+document.getElementById("send").onclick = yubor;
+draw();
+</script>
+</body>
+</html>
