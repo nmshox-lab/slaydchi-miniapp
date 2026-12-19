@@ -67,6 +67,11 @@
 
   /* ---- ish turlari ---- */
   .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .draftb{position:fixed;left:14px;right:14px;top:12px;z-index:60;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:20px;
+    background:#14142b;color:#fff;box-shadow:0 14px 34px rgba(20,20,43,.35)}
+  .draftb div{flex:1;display:flex;flex-direction:column}.draftb small{opacity:.7;font-size:11.5px}
+  .draftb .btn{flex:none;width:auto;padding:9px 14px;border-radius:14px;border:0;font-weight:800;color:#fff;background:var(--hero)}
+  .draftb .link{color:#fff;opacity:.7;font-size:12px}
   .tile{position:relative;overflow:hidden;border-radius:24px;padding:16px 14px 14px;min-height:140px;display:flex;
         flex-direction:column;cursor:pointer;color:#fff;background:linear-gradient(140deg,var(--c1),var(--c2));
         box-shadow:0 16px 28px -18px var(--c1);transition:transform .15s}
@@ -791,7 +796,36 @@ const state = { tur: "mustaqil", til: "uz", hajm: 10, rasm: 0, bob: 2, format: "
 let ME = null, VIEW = "home", OF = "all";
 
 /* ---------- foydalanuvchi ---------- */
-const U = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+let U = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+// Menyu tugmasidan ochilganda initData bor, lekin sendData ishlamaydi (faqat pastki klaviatura tugmasida ishlaydi).
+const MENU = !!(tg && tg.initData);
+function send(data) {
+  if (!tg || !tg.sendData) { alert(data); return; }
+  if (!MENU) { tg.sendData(data); return; }
+  const v = JSON.stringify({ ts: Date.now(), d: data });
+  try { localStorage.setItem("draft", v); } catch (e) {}
+  try { cloud && cloud.setItem("draft", v); } catch (e) {}
+  const msg = "Saqlandi! Yuborish uchun chatdagi pastki «📱 SlaydchiPro mini app» tugmasini bosing va «Yuborish» ni tanlang.";
+  if (tg.showAlert) tg.showAlert(msg, () => tg.close()); else { alert(msg); }
+}
+function draftCheck() {
+  if (MENU || !tg || !tg.sendData) return;
+  const use = v => {
+    let d = null; try { d = JSON.parse(v || "null"); } catch (e) {}
+    if (!d || !d.d || Date.now() - d.ts > 3 * 3600e3) return;
+    const box = document.createElement("div");
+    box.className = "draftb";
+    box.innerHTML = `<div><b>Saqlangan buyurtma bor</b><small>Menyudan ochganingizda tayyorlangan</small></div>
+      <button class="btn">Yuborish</button><a class="link">Bekor</a>`;
+    const clear = () => { try { localStorage.removeItem("draft"); } catch (e) {} try { cloud && cloud.removeItem("draft"); } catch (e) {} box.remove(); };
+    box.querySelector("button").onclick = () => { const x = d.d; clear(); tg.sendData(x); };
+    box.querySelector("a").onclick = clear;
+    document.body.appendChild(box);
+  };
+  let local = null; try { local = localStorage.getItem("draft"); } catch (e) {}
+  if (cloud) { try { cloud.getItem("draft", (err, v) => use((!err && v) || local)); } catch (e) { use(local); } }
+  else use(local);
+}
 function initials() {
   if (!U) return "S";
   return ((U.first_name || "").charAt(0) + (U.last_name || "").charAt(0)).toUpperCase() || "S";
@@ -807,6 +841,7 @@ function fillUser() {
     $("pr_name").textContent = [U.first_name, U.last_name].filter(Boolean).join(" ") || "Foydalanuvchi";
     $("pr_un").textContent = U.username ? "@" + U.username : "";
     $("pr_id").textContent = U.id;
+    $("pr_copy").classList.remove("hidden");
   } else {
     $("pr_copy").classList.add("hidden");
   }
@@ -853,7 +888,7 @@ function renderHome() {
     haptic("impactOccurred", "light");
     if (ARIZA.has(el.dataset.tur)) {
       const data = JSON.stringify({ action: "ariza", tur: el.dataset.tur });
-      if (tg && tg.sendData) tg.sendData(data); else alert(data);
+      send(data);
       return;
     }
     state.tur = el.dataset.tur;
@@ -890,7 +925,7 @@ $("promo_btn").onclick = () => {
   const kod = $("promo_in").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
   if (!kod) { $("promo_warn").textContent = "Promokodni yozing."; haptic("notificationOccurred", "error"); return; }
   const data = JSON.stringify({ v: 1, action: "promo", kod });
-  if (tg && tg.sendData) tg.sendData(data); else alert(data);
+  send(data);
 };
 
 const EV = {
@@ -959,7 +994,7 @@ function renderMyOrders() {
   }
   document.querySelectorAll("[data-fayl]").forEach(b => b.onclick = () => {
     const data = JSON.stringify({ v: 1, action: "resend", fayl: b.dataset.fayl });
-    if (tg && tg.sendData) tg.sendData(data); else alert(data);
+    send(data);
   });
   document.querySelectorAll("[data-new]").forEach(b => b.onclick = () => show("home"));
 }
@@ -1109,8 +1144,7 @@ function yubor() {
     return;
   }
   saveTitul();
-  if (tg && tg.sendData) tg.sendData(json);  // oyna yopiladi, bot ma'lumotni oladi
-  else alert(json);                         // brauzerda sinash uchun
+  send(json);  // oyna yopiladi, bot ma'lumotni oladi
 }
 $("send").onclick = yubor;
 
@@ -1120,6 +1154,7 @@ if (!ADMIN_DATA) {
   renderPrices();
   renderMyOrders();
   draw();
+  draftCheck();
   loadSaved(d => {
     SAVED = d;
     renderSaved();
@@ -1127,7 +1162,9 @@ if (!ADMIN_DATA) {
   });
   const meParam = q.get("me");
   if (meParam) unpack(meParam).then(d => {
-    ME = d; renderHome(); renderPrices(); renderMyOrders();
+    ME = d;
+    if (!U && d.u && d.u.i) { U = { id: d.u.i, first_name: d.u.n || "", username: d.u.un || "" }; fillUser(); }
+    renderHome(); renderPrices(); renderMyOrders();
     if (d.t && Object.keys(d.t).length) {
       SAVED = Object.assign({}, SAVED || {}, d.t); renderSaved();
       TITUL.forEach(k => { if (d.t[k] && !$(k).value) $(k).value = d.t[k]; });
